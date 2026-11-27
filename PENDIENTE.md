@@ -109,7 +109,18 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
-### Hecho el 27/11 (SIN SUBIR, commit local `041cb47`)
+### Subido a producción el 27/11/2026 (push `f6403c0..56301b3`, verificado)
+
+- Thiago: "hace solo el 1" (subirlo; con la clienta usando el sistema, después de preguntar si era seguro: solo panel, sin tienda, reglas,
+  funciones ni datos; lo abierto sigue con la versión vieja hasta F5). Sube BL (`041cb47`), su doc (`56301b3`) y la doc de la subida del
+  25/11 (`ce3d53d`): 3 commits.
+- Antes: remoto sin cambios nuevos, `npm run check` bien, suite 5163 con 0 fallas, sandbox cerrado con los puertos verificados.
+- Verificado: Vercel sirve lo mismo que el repo (6 archivos por huella y /admin con el CSS nuevo; los .md dan 404); la tienda carga 710
+  productos sin errores; la pantalla de ingreso del panel carga sin errores y sin iniciar sesión, con `varOcultarUna` y el ojito nuevo.
+- **Los 13 productos con bolsas sueltas los arregla la clienta** (Thiago, 27/11): el ojito dos veces en cada uno. No se escribe nada en
+  producción. Falta avisarle (+F5).
+
+### Hecho el 27/11 (subido el 27/11)
 
 - **Ocultar todas las bolsas de un producto, o cada una por separado** (pedido de la clienta, Almendra Carmel): el ojito de la fila
   pregunta "Ocultar todas" / "Elegir cuáles"; cada bolsa del panel tiene su ojito. Probado en el sandbox; suite 5163, 0 fallas.
@@ -3934,7 +3945,7 @@ Celular (375 px) sin scroll de costado. Sin errores de consola (solo el 404 de s
 
 ---
 
-### BL) Ocultar un producto con bolsas o presentaciones: todas juntas o cada una por separado · HECHO el 27/11/2026, SIN SUBIR (`041cb47`)
+### BL) Ocultar un producto con bolsas o presentaciones: todas juntas o cada una por separado · HECHO y SUBIDO el 27/11/2026 (`041cb47`)
 
 **Lo pedido** (la clienta, 27/11, con foto de Almendra Carmel): "Podemos ocultar el producto pero no nos deja ocultar cada una de las
 bolsas (2, 5 y 10 kg): solo se oculta la primera de 1 kg y eso aparece en la web". Thiago: hacer las dos (ocultar todas y una por una),
