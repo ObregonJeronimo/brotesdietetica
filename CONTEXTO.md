@@ -623,6 +623,11 @@ producción (de los "gramajes" viejos).
   cuáles", y cada bolsa del panel tiene su ojito. Antes solo se ocultaba la principal y las otras salían sueltas en la tienda (13
   productos y 28 bolsas en producción). `PENDIENTE.md` §1-bis BL.
 
+### Descartado el 09/12
+
+- **Seleccionados del mes y la letra más grande de la tienda** (hechos y probados el 04/12, nunca subidos): la clienta no los quiere.
+  Copia en la rama local `respaldo/seleccionados-del-mes`. `PENDIENTE.md`, arriba de todo.
+
 ## 6. Decisiones ya tomadas (no volver a discutirlas)
 
 - **Sin stock suficiente se puede vender, con aviso**, y el negativo **aparece** en el Centro de
@@ -769,26 +774,26 @@ producción (de los "gramajes" viejos).
 Thiago le pasa este mensaje a Claude después del `/clear`:
 
 ```text
-Hola Claude. Veníamos trabajando juntos en el proyecto Brotes Dietética (C:\Users\Thiago\Desktop\brotesdietetica) y acabo de hacer un /clear para liberar contexto, así que no tenés el historial del chat. No se perdió nada: todo está en el repo, en CONTEXTO.md, en PENDIENTE.md y en tu memoria del proyecto.
+Hola Claude, retomamos Brotes Dietética (C:\Users\Thiago\Desktop\brotesdietetica). Hice un /clear, así que no tenés el historial del chat, pero no se perdió nada: está todo en el repo, en CONTEXTO.md, en PENDIENTE.md y en tu memoria del proyecto.
 
-Para retomar como veníamos, antes de hacer cualquier cosa:
-1. Leé entero CONTEXTO.md, en la raíz del repo: qué es el sistema (tienda online + panel de administración de una dietética, Firebase + Vercel), cómo trabajamos (sección 4), todo lo hecho (sección 5, hasta la 5.18), las decisiones tomadas (6) y los pendientes (7).
-2. Mirá PENDIENTE.md: lo de arriba de todo (la subida del 18/11 y lo hecho del 16 al 18/11) y las últimas secciones del 1-bis: BE (logo sin foto en la tienda), BF (colores del sistema), BG (mínimo solo para envío), BH (etiqueta con peso) y BI (lista de precios con filtros).
+Antes de hacer nada:
+1. Leé entero CONTEXTO.md: qué es el sistema, cómo trabajamos (sección 4), todo lo hecho (sección 5, hasta la 5.20), las decisiones (6) y los pendientes (7).
+2. Mirá PENDIENTE.md: lo de arriba de todo (las subidas del 25/11 y del 27/11) y las últimas secciones del 1-bis: BJ (precio editable de la ficha), BK (filtros del depurador) y BL (ocultar todas las bolsas o cada una).
 3. Revisá tu memoria del proyecto (MEMORY.md y sus archivos).
 
-Las reglas de trabajo siguen todas igual. Las más importantes:
+Dónde estamos (09/12): todo está subido a producción hasta 56301b3 (27/11), verificado. En local solo hay commits de documentación, que van con el próximo push. Lo último subido: el 25/11 los filtros del depurador (nombre o código, categoría, subcategoría y proveedor) y el 27/11 ocultar un producto con bolsas o presentaciones (el ojito pregunta "Ocultar todas" o "Elegir cuáles", y cada bolsa tiene su ojito). "Seleccionados del mes" y la letra más grande de la tienda (04/12) se descartaron el 09/12 porque la clienta no los quiere: se sacaron sin subir y quedó una copia en la rama local respaldo/seleccionados-del-mes. No hay que hacer nada con eso.
+
+Pendientes: avisarle a la clienta lo del 18/11, 19/11, 25/11 y 27/11 (y que apriete F5). Los 13 productos que tienen bolsas sueltas en la web los arregla ella con el ojito: no se escribe nada en producción. Probar la etiqueta con peso con la impresora y la pistola del local. Los envíos siguen apagados (prenderlos es un dato de producción). La optimización de lecturas que falta (C, D y E de §1-bis BB) la vemos más adelante. El resto está en CONTEXTO.md §7.
+
+Reglas (siguen todas igual):
 - No migrar datos (etapa 4) ni hacer push, firebase deploy o escrituras en producción sin que yo lo pida explícito. La migración recién después de hablar con la clienta.
 - Cambios mínimos y puntuales: si pido algo visual, solo visual, sin refactors. Cuidado con lo que borrás.
-- Regla obligatoria: toda funcionalidad la probás vos en el sandbox de punta a punta (vista previa brotes-sandbox, http://localhost:5180/sandbox, entrando con thiagowendler53@gmail.com y con los envíos apagados como producción), comprobando los números en cada pantalla que toca, antes de subirla. Nada se pushea sin eso (está también en CLAUDE.md).
-- Commits locales en español sin tildes, con la línea Co-Authored-By. Push solo cuando te lo pida, y después de subir verificás que Vercel sirva lo mismo que el repo y que la tienda y la pantalla de ingreso del panel anden sin errores.
+- Regla obligatoria: toda funcionalidad la probás vos en el sandbox de punta a punta (vista previa brotes-sandbox, http://localhost:5180/sandbox, entrando con thiagowendler53@gmail.com y con los envíos apagados como en producción). Comprobá los números en cada pantalla que toca, siguiendo todas las relaciones (venta, mayorista, tienda, compras, listas), antes de subirla. Nada se pushea sin eso.
+- Commits locales en español sin tildes, con la línea Co-Authored-By. Push solo cuando te lo pida. Después de subir, verificás que Vercel sirva lo mismo que el repo y que la tienda y la pantalla de ingreso del panel anden sin errores.
 - Sin puertos abiertos raros: al cerrar el sandbox verificá puertos y procesos (el 5173 es de otro proyecto y no se toca) y nunca mates procesos de los MCP.
 - No imprimas credenciales y nunca inicies sesión en el panel de producción (/admin). Producción solo de lectura, con scripts.
 - Lo que toca plata (precios, costos, totales) va primero y claro, con números. Los números nunca pueden fallar.
-- Textos para la clienta muy simples; resúmenes para mí cortos, y sin asteriscos si son para copiar.
-
-Dónde estamos (19/11): todo está subido a producción hasta e3c9127, verificado; local solo queda la documentación de esa subida, que va con el próximo push. Lo último (subido el 19/11): el precio de la ficha se puede escribir, el de mostrador y el mayorista; el % se recalcula solo, y un precio que no es la cuenta (redondeado, sin costo, mayorista de antes) queda como está al guardar, con un cartelito que pregunta cuál dejar (§1-bis BJ). Antes (subido el 18/11): Lo último (subido el 18/11): el logo de Brotes en los productos sin foto de la tienda (§1-bis BE); "Colores del sistema" en Configuración, con Normal, Alto contraste y Personalizar (§1-bis BF); el mínimo de compra solo para envío, así que el retiro ya no tiene mínimo, pero los envíos siguen apagados (§1-bis BG); "Etiqueta con peso" en Productos, para bolsitas con un peso que al escanearlas entran a la venta con esos gramos (§1-bis BH); y la lista de precios en PDF con filtros por categoría, subcategoría, proveedor y nombre (§1-bis BI).
-
-Pendientes: avisarle a la clienta lo del 18/11 y lo del 19/11 (y que apriete F5); probar la etiqueta con peso con la impresora y la pistola del local; prender los envíos cuando lo pida (es un dato de producción); la leche de coco ya la corrigió ella. La optimización de lecturas que falta (C, D y E de §1-bis BB) la vemos más adelante; C necesita mi OK para escribir en producción. El resto de los pendientes está en CONTEXTO.md §7.
+- Textos para la clienta muy simples. Resúmenes para mí cortos, y sin asteriscos si son para copiar.
 
 Cuando termines de leer, confirmame en pocas líneas que tenés el contexto y esperá: te explico lo que sigue en el próximo mensaje. No arranques nada por tu cuenta.
 ```

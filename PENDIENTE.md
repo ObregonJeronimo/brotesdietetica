@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### Descartado el 09/12: Seleccionados del mes y la letra más grande de la tienda
+
+- Hecho y probado en el sandbox el 04/12 (franja "Seleccionados del mes" en la tienda con su apartado en el panel, y la letra de la
+  tienda de 16 a 17 px salvo el título del inicio). Thiago, 09/12: "borrá todo lo nuevo que acabamos de hacer, que el cliente al final no
+  quiere eso". Nunca se subió y no se escribió nada en producción. Se sacaron los dos commits locales (`68a2623` y su doc `60d3964`) y
+  main volvió a `ad9842f`; quedaron guardados en la rama local `respaldo/seleccionados-del-mes` por si algún día se quieren recuperar.
+
 ### Subido a producción el 27/11/2026 (push `f6403c0..56301b3`, verificado)
 
 - Thiago: "hace solo el 1" (subirlo; con la clienta usando el sistema, después de preguntar si era seguro: solo panel, sin tienda, reglas,
