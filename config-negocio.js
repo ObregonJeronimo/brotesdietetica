@@ -37,6 +37,10 @@ const NEGOCIO = {
   pais: 'Argentina',
   codigoPostal: 'X5021',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Manuel+de+Falla%2C+X5021+C%C3%B3rdoba',
+  /* La seccion "Encontranos aca" de la tienda (09/12/2026), con el numero de la calle para que
+     el pin caiga en el local. El mapa (iframe de index.html) lleva la misma direccion. */
+  mapaDireccion: 'Manuel de Falla 6924',
+  mapaComoLlegar: 'https://www.google.com/maps/dir/?api=1&destination=Manuel+de+Falla+6924%2C+X5021+C%C3%B3rdoba%2C+Argentina',
 
   /* Zona de reparto. Se usa en el hero, el footer, el checkout y las políticas.
      Cambiá estos dos valores y se actualiza en todos lados. */

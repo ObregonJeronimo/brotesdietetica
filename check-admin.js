@@ -596,11 +596,13 @@ function contraste(a, b) {
    perfecto y la hoja esta llena de derivados. Lo que se controla es que los
    CUATRO de origen digan lo mismo en todas partes, y que no reaparezca ninguno
    de los viejos. */
+/* 09/12/2026: paleta 'Bosque y oro' (Thiago). Los mismos cuatro con mas vida; antes eran
+   #161616, #3d402f, #a79066 y #dfe0d2. Cambiada en las cuatro paginas de la tienda. */
 const MARCA = {
-  '--brand-negro': '#161616',
-  '--brand-verde': '#3d402f',
-  '--brand-mostaza': '#a79066',
-  '--brand-crudo': '#dfe0d2',
+  '--brand-negro': '#1c2117',
+  '--brand-verde': '#2f3d26',
+  '--brand-mostaza': '#b08a4e',
+  '--brand-crudo': '#ebe3d1',
 };
 /* Los de la marca anterior. Si vuelve a aparecer alguno es que quedo algo sin
    migrar, o que se copio y pego una regla vieja. */

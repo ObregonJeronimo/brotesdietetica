@@ -10,7 +10,7 @@
    nuevo, y los PEDIDOS seguian yendose al viejo. Dejaba de recibir pedidos sin que
    nada avisara, que es la peor forma de fallar que tiene una tienda. */
 let WHATSAPP_NUMBER = (typeof NEGOCIO !== 'undefined' && NEGOCIO.whatsapp) ? NEGOCIO.whatsapp : '5493516872770';
-const PRODUCTS_PER_PAGE = 10;
+const PRODUCTS_PER_PAGE = 12;
 function optImg(url,w){return url||'';}
 /* La foto que muestra la tienda: sin foto, con la de por defecto (el brote gris, que
    tienen guardada muchos productos) o si la foto no abre, el logo de Brotes. */
@@ -152,7 +152,9 @@ async function loadProductsFromFirebase(retries) {
                p.gramajePadreId quedaba undefined siempre, asi que el filtro de aplicarFiltros no
                excluia al hijo (dos tarjetas de almendras en la grilla, una de 250g y otra de 1kg)
                y el padre nunca mostraba los botones de gramaje. Todo el agrupado estaba muerto. */
-            gramajePadreId:r.gramajePadreId||null, tipoVenta:r.tipoVenta||'unidad' }; })
+            gramajePadreId:r.gramajePadreId||null, tipoVenta:r.tipoVenta||'unidad',
+            /* La fecha de alta, para el filtro Novedades (09/12/2026). */
+            creadoMs:(r.creadoEn&&typeof r.creadoEn.toMillis==='function')?r.creadoEn.toMillis():0 }; })
             .filter(p => !p.oculto && !p.depurado);
         renderCategoryFilters(getCategoriasConSub(productos)); aplicarFiltros();
         _searchCache.clear();
@@ -216,7 +218,11 @@ function aplicarFiltros() {
     const _enTienda = new Set(productos.map(p => p.id));
     r = r.filter(p => !p.gramajePadreId || !_enTienda.has(p.gramajePadreId));
     if (categoriaActual === 'Populares') r = r.filter(p => p.popular === true);
-    else if (categoriaActual === 'Ofertas') r = r.filter(p => (p.descuento||0) > 0);
+    /* Novedades: cargados en los ultimos NOVEDADES_DIAS. Un producto con una bolsa o presentacion
+       nueva tambien cuenta (la bolsa no tiene tarjeta propia, sale en la de su principal). */
+    else if (categoriaActual === 'Novedades') { const _padres = new Set(productos.filter(h => h.gramajePadreId && esNovedad(h)).map(h => h.gramajePadreId)); r = r.filter(p => esNovedad(p) || _padres.has(p.id)); }
+    /* Promociones: los que tienen % de oferta (antes era el filtro Ofertas, que solo salia si habia alguno). */
+    else if (categoriaActual === 'Promociones') r = r.filter(p => (p.descuento||0) > 0);
     else if (categoriaActual !== 'Todos') r = r.filter(p => p.categoria === categoriaActual);
     if (subcategoriaActual) r = r.filter(p => p.subcategoria === subcategoriaActual);
     if (busquedaTexto) {
@@ -233,8 +239,13 @@ function aplicarFiltros() {
     renderProductsPaginated(r); updateSortButtonUI(); revelar(document);
 }
 
-function filterByCategory(cat) { categoriaActual=cat; subcategoriaActual=null; paginaActual=1; aplicarFiltros(); }
-function filterBySubCategory(cat,sub) { categoriaActual=cat; subcategoriaActual=sub; paginaActual=1; aplicarFiltros(); }
+const NOVEDADES_DIAS = 30;
+function esNovedad(p) { return !!p.creadoMs && (Date.now() - p.creadoMs) <= NOVEDADES_DIAS * 864e5; }
+/* Con las categorias en la columna de la izquierda (compu), tocar una estando mas abajo dejaba la
+   pagina en el medio de la lista nueva: se sube al principio de los productos. */
+function _subirAlCatalogo() { if (!window.matchMedia || !window.matchMedia('(min-width: 992px)').matches) return; const m = document.querySelector('.products-main'); if (m && m.getBoundingClientRect().top < 90) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function filterByCategory(cat) { categoriaActual=cat; subcategoriaActual=null; paginaActual=1; aplicarFiltros(); _subirAlCatalogo(); }
+function filterBySubCategory(cat,sub) { categoriaActual=cat; subcategoriaActual=sub; paginaActual=1; aplicarFiltros(); _subirAlCatalogo(); }
 /* Ordenar por precio APAGA el orden alfabetico y viceversa: si quedan los dos
    activos gana siempre el alfabetico y el boton de precio parece roto.
    updateSortButtonUI() ya atenua el boton que quedo inactivo. */
@@ -245,21 +256,20 @@ function updateSortButtonUI() { const b=document.getElementById('sortBtn'),a=doc
 function renderCategoryFilters(mapa) {
     const container = document.getElementById('categoryFilters'); if (!container) return;
     container.innerHTML = '';
-    const popBtn = document.createElement('button');
-    popBtn.className = 'filter-btn'+(categoriaActual==='Populares'?' active':''); popBtn.innerHTML = '<i class="bi bi-star-fill" style="margin-right:4px"></i>Populares';
-    popBtn.addEventListener('click', () => { setActiveFilter(popBtn); hideAllSubFilters(); filterByCategory('Populares'); });
-    container.appendChild(popBtn);
-    const todosBtn = document.createElement('button');
-    todosBtn.className = 'filter-btn'+(categoriaActual==='Todos'?' active':''); todosBtn.textContent = 'Todos';
-    todosBtn.addEventListener('click', () => { setActiveFilter(todosBtn); hideAllSubFilters(); filterByCategory('Todos'); });
-    container.appendChild(todosBtn);
-    if(productos.some(p=>(p.descuento||0)>0)){
-        const ofBtn=document.createElement('button');
-        ofBtn.className='filter-btn'+(categoriaActual==='Ofertas'?' active':'');
-        ofBtn.innerHTML='<i class="bi bi-tag-fill" style="margin-right:4px;color:#7b6b4e"></i>Ofertas';
-        ofBtn.addEventListener('click',()=>{setActiveFilter(ofBtn);hideAllSubFilters();subcategoriaActual=null;paginaActual=1;filterByCategory('Ofertas');});
-        container.appendChild(ofBtn);
-    }
+    /* Arriba: Todos, Populares, Novedades y Promociones (09/12/2026, siempre a la vista; si no hay
+       ninguno, la grilla lo dice). Abajo, con su titulo, las categorias. */
+    const _especial = (clave, html) => {
+        const b = document.createElement('button');
+        b.className = 'filter-btn filter-especial'+(categoriaActual===clave?' active':''); b.innerHTML = html;
+        b.addEventListener('click', () => { setActiveFilter(b); hideAllSubFilters(); filterByCategory(clave); });
+        container.appendChild(b);
+    };
+    _especial('Todos', '<i class="bi bi-grid"></i>Todos');
+    _especial('Populares', '<i class="bi bi-star-fill"></i>Populares');
+    _especial('Novedades', '<i class="bi bi-stars"></i>Novedades');
+    _especial('Promociones', '<i class="bi bi-tag-fill"></i>Promociones');
+    const _sep = document.createElement('div'); _sep.className = 'filter-titulo'; _sep.textContent = 'Categorías';
+    container.appendChild(_sep);
     Object.keys(mapa).sort((a,b)=>{const yA=a.toUpperCase().startsWith('YERBA')?1:0;const yB=b.toUpperCase().startsWith('YERBA')?1:0;if(yA!==yB)return yA-yB;return a.localeCompare(b);}).forEach(cat => {
         const subs = [...mapa[cat]].sort();
         const wrapper = document.createElement('div'); wrapper.className = 'filter-group';
@@ -267,7 +277,7 @@ function renderCategoryFilters(mapa) {
         const subRow = document.createElement('div'); subRow.className = 'sub-filters-row';
         if (subs.length > 0) {
             const allBtn = document.createElement('button'); allBtn.className = 'sub-btn active'; allBtn.textContent = 'Todo';
-            allBtn.addEventListener('click', () => { subRow.querySelectorAll('.sub-btn').forEach(b=>b.classList.remove('active')); allBtn.classList.add('active'); subcategoriaActual=null; paginaActual=1; aplicarFiltros(); });
+            allBtn.addEventListener('click', () => { subRow.querySelectorAll('.sub-btn').forEach(b=>b.classList.remove('active')); allBtn.classList.add('active'); subcategoriaActual=null; paginaActual=1; aplicarFiltros(); _subirAlCatalogo(); });
             subRow.appendChild(allBtn);
             subs.forEach(sub => {
                 const subBtn = document.createElement('button'); subBtn.className = 'sub-btn'; subBtn.textContent = sub;
@@ -603,7 +613,7 @@ function _btnGranel(p,esc,enModal){
 
 function renderProducts(list) {
     const c = document.getElementById('productsGrid'); if(!c)return;
-    if (list.length===0) { c.innerHTML='<div class="empty-products"><i class="bi bi-search" style="font-size:2.5rem;color:var(--color-text-light)"></i><p style="color:var(--color-text-light);margin-top:1rem;font-size:1.05rem">No se encontraron productos</p></div>'; return; }
+    if (list.length===0) { const _msgVacio=(!busquedaTexto&&categoriaActual==='Promociones')?'Por ahora no hay promociones. ¡Volvé pronto!':(!busquedaTexto&&categoriaActual==='Novedades')?'Por ahora no hay novedades. ¡Volvé pronto!':'No se encontraron productos'; c.innerHTML='<div class="empty-products"><i class="bi bi-search" style="font-size:2.5rem;color:var(--color-text-light)"></i><p style="color:var(--color-text-light);margin-top:1rem;font-size:1.05rem">'+_msgVacio+'</p></div>'; return; }
     c.innerHTML = list.map(p => {
         /* Un granel con escalas: stock de todas sus bolsas y la linea del grupo. Ver
            _estadoCompra. */
@@ -901,7 +911,7 @@ function openProductDetailModal(id){
     const pp=granel?escT[0].producto:p;
     const dscPct=Math.min(100,Math.max(0,pp.descuento||0));
     const precioRowHtml=dscPct>0
-        ?'<div class="pdm-price-row"><span class="pdm-price product-price-off">$'+formatPrice(Math.round(pp.precio*(1-dscPct/100)))+'</span><span class="price-original" style="font-size:1rem">$'+formatPrice(pp.precio)+'</span><span style="background:linear-gradient(135deg,#a79066,#8a7856);color:#161616;font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:6px;margin-left:6px">-'+(pp.descuento||0)+'% OFF</span>'+(noStock?'<span class="pdm-stock-tag">Sin stock</span>':'')+'</div>'
+        ?'<div class="pdm-price-row"><span class="pdm-price product-price-off">$'+formatPrice(Math.round(pp.precio*(1-dscPct/100)))+'</span><span class="price-original" style="font-size:1rem">$'+formatPrice(pp.precio)+'</span><span style="background:linear-gradient(135deg,var(--brand-mostaza),#8f6d3c);color:var(--brand-negro);font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:6px;margin-left:6px">-'+(pp.descuento||0)+'% OFF</span>'+(noStock?'<span class="pdm-stock-tag">Sin stock</span>':'')+'</div>'
         :'<div class="pdm-price-row"><span class="pdm-price">$'+formatPrice(pp.precio)+'</span>'+(noStock?'<span class="pdm-stock-tag">Sin stock</span>':'')+'</div>';
     /* Gramajes asociados */
     /* El aviso lo da addToCart (y addVarianteToCart al sumar otro). Antes este boton
@@ -1008,10 +1018,10 @@ function updateShippingBar(total) {
     _renderMarcadoresEnvio(MIN, GRATIS, meta);
     if(MIN>0 && total<MIN){
         msg.textContent='Envío a domicilio desde $'+formatPrice(MIN)+': faltan $'+formatPrice(MIN-total)+'. Retirando en el local no hay mínimo.';
-        msg.className='shipping-msg near-free'; fill.style.width=pct+'%'; fill.style.background='#a79066';
+        msg.className='shipping-msg near-free'; fill.style.width=pct+'%'; fill.style.background='var(--brand-mostaza)';
     } else if(GRATIS && total<GRATIS){
         msg.textContent='Faltan $'+formatPrice(GRATIS-total)+' para envio gratis!';
-        msg.className='shipping-msg near-free'; fill.style.width=pct+'%'; fill.style.background='#a79066';
+        msg.className='shipping-msg near-free'; fill.style.width=pct+'%'; fill.style.background='var(--brand-mostaza)';
     } else if(GRATIS){
         msg.textContent='Tenes envio gratis!';
         msg.className='shipping-msg free-shipping'; fill.style.width='100%'; fill.style.background='var(--color-primary)';
@@ -1179,14 +1189,14 @@ function updateCheckoutResumen(){
     const el=document.getElementById('chkResumen');
     if(!el)return;
     const envioRow=tipoEntrega==='retiro'
-        ?'<div class="chk-resumen-row"><span><i class="bi bi-shop"></i> Retiro en local</span><span style="color:#3d402f">sin cargo</span></div>'
-        :('<div class="chk-resumen-row"><span><i class="bi bi-truck"></i> Envío</span><span'+(envio===0?' style="color:#3d402f;font-weight:600"':'')+'>'+(envio===0?'GRATIS':'$'+formatPrice(envio))+'</span></div>');
-    const cuponRow=_cuponAplicado?'<div class="chk-resumen-row" style="color:#3d402f"><span><i class="bi bi-ticket-perforated"></i> Cupón '+_cuponAplicado.codigo+'</span><span>-$'+formatPrice(dcMonto)+'</span></div>':'';
+        ?'<div class="chk-resumen-row"><span><i class="bi bi-shop"></i> Retiro en local</span><span style="color:var(--color-primary)">sin cargo</span></div>'
+        :('<div class="chk-resumen-row"><span><i class="bi bi-truck"></i> Envío</span><span'+(envio===0?' style="color:var(--color-primary);font-weight:600"':'')+'>'+(envio===0?'GRATIS':'$'+formatPrice(envio))+'</span></div>');
+    const cuponRow=_cuponAplicado?'<div class="chk-resumen-row" style="color:var(--color-primary)"><span><i class="bi bi-ticket-perforated"></i> Cupón '+_cuponAplicado.codigo+'</span><span>-$'+formatPrice(dcMonto)+'</span></div>':'';
     /* Lista de productos */
     const itemsList = carrito.map(i => {
         /* A granel la cantidad son GRAMOS: "x250" se lee como 250 unidades. Se muestra
            igual que en el carrito (renderCartItems) y en el mensaje de WhatsApp. */
-        const _bdg = 'background:#e7e8dd;color:#3d402f;border-radius:10px;padding:1px 7px;font-size:0.75rem;font-weight:700';
+        const _bdg = 'background:var(--brand-crudo);color:var(--color-primary);border-radius:10px;padding:1px 7px;font-size:0.75rem;font-weight:700';
         const cant = esPesoProd(i)
             ? '<span style="'+_bdg+'">'+fmtGramos(i.cantidad)+'</span> '
             : (i.cantidad > 1 ? '<span style="'+_bdg+'">x'+i.cantidad+'</span> ' : '');
@@ -2403,8 +2413,8 @@ async function aplicarCupon() {
         /* Aplicar — deshabilitar input y botón para evitar doble aplicación */
         _cuponAplicado = { codigo, monto: monto, id: cupDoc.id };
         if(input){input.disabled=true;input.style.opacity='0.6';}
-        if(btn){btn.disabled=true;btn.textContent='Aplicado ✓';btn.style.background='#3d402f';}
-        if(msg) msg.innerHTML='<span style="color:#3d402f;font-weight:600">✓ $'+monto.toLocaleString('es-AR')+' de descuento aplicado.</span> <button onclick="quitarCupon()" style="background:none;border:none;color:var(--color-text-light);cursor:pointer;font-size:0.8rem;text-decoration:underline">Quitar</button>';
+        if(btn){btn.disabled=true;btn.textContent='Aplicado ✓';btn.style.background='var(--color-primary)';}
+        if(msg) msg.innerHTML='<span style="color:var(--color-primary);font-weight:600">✓ $'+monto.toLocaleString('es-AR')+' de descuento aplicado.</span> <button onclick="quitarCupon()" style="background:none;border:none;color:var(--color-text-light);cursor:pointer;font-size:0.8rem;text-decoration:underline">Quitar</button>';
         updateCheckoutResumen();
     } catch(e) {
         if(msg) msg.innerHTML='<span style="color:var(--color-danger)">Error al verificar el cupón.</span>';
