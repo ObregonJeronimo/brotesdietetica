@@ -623,6 +623,14 @@ producción (de los "gramajes" viejos).
   cuáles", y cada bolsa del panel tiene su ojito. Antes solo se ocultaba la principal y las otras salían sueltas en la tienda (13
   productos y 28 bolsas en producción). `PENDIENTE.md` §1-bis BL.
 
+### 5.21 Lo del 09/12 (HECHO, probado en el sandbox, SIN SUBIR: commit local `7cae244`)
+
+- **La tienda con otra cara** (pedido de Thiago): en la compu las categorías en una columna a la izquierda y los productos 3 por fila,
+  más grandes (12 por página); filtros **Novedades** (cargados en los últimos 30 días) y **Promociones** (con % de oferta; reemplaza a
+  "Ofertas"), automáticos; sin Opiniones; **"Encontranos acá"** con el mapa de Google en Manuel de Falla 6924; letra a 17 px salvo el
+  título del inicio; **paleta "Bosque y oro"** (los 4 de marca con más vida, también en Políticas, Distribuidores y Reseña, y en
+  `check-admin.js`). En el celular queda como estaba. `PENDIENTE.md` §1-bis BN.
+
 ### Descartado el 09/12
 
 - **Seleccionados del mes y la letra más grande de la tienda** (hechos y probados el 04/12, nunca subidos): la clienta no los quiere.
@@ -710,6 +718,9 @@ producción (de los "gramajes" viejos).
 17. **Ocultar todas las bolsas** (§5.20, subido el 27/11): avisarle a la clienta (+F5). Los 13 productos con bolsas sueltas los arregla
     ella con el ojito (Thiago, 27/11): no se escribe en producción.
 
+18. **La tienda con otra cara** (§5.21, 09/12, sin subir): que Thiago la vea, push con su OK, avisarle a la clienta (+F5). Promociones
+    hoy sale vacía (ningún producto con % de oferta). El 6924 está solo en el mapa: si se confirma, ofrecer ponerlo en el resto.
+
 ### 7.2 Pendientes anotados en `PENDIENTE.md` §M (del 25/09)
 
 1. **El panel no puede crear pedidos telefónicos.** `firestore.rules` solo deja crear pedidos web.
@@ -777,7 +788,7 @@ Thiago le pasa este mensaje a Claude después del `/clear`:
 Hola Claude, retomamos Brotes Dietética (C:\Users\Thiago\Desktop\brotesdietetica). Hice un /clear, así que no tenés el historial del chat, pero no se perdió nada: está todo en el repo, en CONTEXTO.md, en PENDIENTE.md y en tu memoria del proyecto.
 
 Antes de hacer nada:
-1. Leé entero CONTEXTO.md: qué es el sistema, cómo trabajamos (sección 4), todo lo hecho (sección 5, hasta la 5.20), las decisiones (6) y los pendientes (7).
+1. Leé entero CONTEXTO.md: qué es el sistema, cómo trabajamos (sección 4), todo lo hecho (sección 5, hasta la 5.21), las decisiones (6) y los pendientes (7).
 2. Mirá PENDIENTE.md: lo de arriba de todo (las subidas del 25/11 y del 27/11) y las últimas secciones del 1-bis: BJ (precio editable de la ficha), BK (filtros del depurador) y BL (ocultar todas las bolsas o cada una).
 3. Revisá tu memoria del proyecto (MEMORY.md y sus archivos).
 

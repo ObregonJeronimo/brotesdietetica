@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### Hecho el 09/12 (SIN SUBIR, commit local `7cae244`)
+
+- **La tienda con otra cara** (pedido de Thiago): categorías en una columna a la izquierda y productos más grandes, filtros
+  Novedades y Promociones, sin Opiniones, "Encontranos acá" con el mapa (Manuel de Falla 6924), letra a 17 px y la paleta "Bosque y
+  oro". Probado en el sandbox; suite 5204, 0 fallas. Detalle en §1-bis BN. Falta: que Thiago lo vea (el sandbox quedó abierto), push
+  con su OK, y avisarle a la clienta (+F5).
+
 ### Descartado el 09/12: Seleccionados del mes y la letra más grande de la tienda
 
 - Hecho y probado en el sandbox el 04/12 (franja "Seleccionados del mes" en la tienda con su apartado en el panel, y la letra de la
@@ -3998,6 +4005,59 @@ Los dos botones del panel van uno al lado del otro (`.var-tabla-acc`, 84 px).
 
 **Al subir** (solo panel): avisarle a la clienta (+F5). Los 13 de hoy: ella toca el ojito dos veces en cada uno (lo muestra y lo vuelve a
 ocultar con "Ocultar todas"), o yo marco ocultas las 28 bolsas en producción, solo con OK de Thiago.
+
+---
+
+### BN) La tienda: categorías al costado, Novedades y Promociones, el mapa, la letra y la paleta · HECHO el 09/12/2026, SIN SUBIR (`7cae244`)
+
+**Lo pedido** (Thiago, 09/12, con captura de la tienda): letra más grande en todo salvo el título del inicio; las categorías en una
+columna a la izquierda y las tarjetas más grandes; cambiar el gris de textos y títulos por una paleta más elegante; dos filtros
+nuevos, NOVEDADES y PROMOCIONES; sacar Opiniones (no tiene ninguna); un mapa con el pin en la dietética.
+
+**Decisiones de Thiago** (preguntadas antes): paleta "Bosque y oro" (de tres propuestas); Novedades y Promociones **automáticas**;
+dirección Manuel de Falla **6924** ("parece que el número es 6924"); letra a **17 px**; la paleta también en las otras 3 páginas de
+la tienda (Políticas, Distribuidores y Reseña), porque `check-admin.js` exige los mismos 4 colores de marca en todas.
+
+**Lo hecho** (`index.html`, `app.js`, `styles.css`, `toolbar.css`, `config-negocio.js`; sin panel, reglas, funciones ni datos):
+- **Categorías al costado** (desde 992 px): `.products-layout` con `aside.products-sidebar` (fija al bajar, con su scroll) y
+  `.products-main` (buscador, grilla, páginas). Arriba Todos, Populares, Novedades y Promociones; abajo "Categorías" y cada una, con
+  sus subcategorías abiertas debajo. Productos 3 por fila desde 1200 px y 2 entre 992 y 1199 (foto de 250 y 230 px; antes 200),
+  sección de hasta 1480 px. **12 por página** (antes 10, para llenar las filas). Tocar una categoría estando abajo sube al
+  principio de los productos (`_subirAlCatalogo`, solo en la compu). En tablet y celular queda como estaba: buscador, botones
+  (en el celular, en una fila que se desliza) y productos de a 2.
+- **Novedades**: `creadoEn` en los últimos 30 días (`NOVEDADES_DIAS`, `esNovedad`); un principal con una bolsa nueva también
+  sale. Ordenada como el resto (la tienda arranca en A-Z). **Promociones**: con % de oferta (`descuento > 0`); reemplaza a
+  "Ofertas", que solo aparecía si había alguno. Las dos siempre a la vista; vacías: "Por ahora no hay promociones/novedades.
+  ¡Volvé pronto!". En producción hoy (lectura del 09/12): **52 novedades y 0 promociones** (ningún visible con % de oferta).
+- **Opiniones afuera** (sección y menú). Sin la lista, `loadReviews` no lee nada: hasta 50 lecturas menos por visita. El resto
+  de las reseñas (panel, resena.html, el QR) no se tocó.
+- **"Encontranos acá"** donde estaba Opiniones: dirección (`mapaDireccion`), horario, WhatsApp y "Cómo llegar"
+  (`mapaComoLlegar`, Google Maps con el recorrido), y el mapa (`https://www.google.com/maps?q=...&output=embed`, sin clave, carga
+  lazy; la CSP ya permitía `*.google.com`). Google ubica "Manuel de Falla 6924, X5021 Córdoba". En el menú, "Ubicación".
+  **El resto del sitio sigue sin número** (footer, dirección de retiro del checkout, políticas, ticket): `direccion` y
+  `direccionCompleta` de `config-negocio.js` no se tocaron.
+- **Letra a 17 px**: `html { font-size: 106.25% }` y todo lo que está en rem crece igual; el título del inicio dividido por 1,0625
+  (mide lo mismo). Distribuidores no carga styles.css y no cambia de letra.
+- **Paleta "Bosque y oro"**: negro #1c2117 (antes #161616), verde #2f3d26 (#3d402f), mostaza #b08a4e (#a79066), crudo #ebe3d1
+  (#dfe0d2); fondo #f7f4ec, bordes #ddd3bd, texto secundario #4f5a43 (antes el gris #5e5f5a; 6,64 sobre el fondo), apagado
+  #868b75 (3,20). Los grises sueltos (#555, #333, #e0e0e0, #eee, #f3f3ee, los del hero) pasan a los de la paleta; en app.js los
+  colores viejos escritos a mano pasan a variables. Políticas, Distribuidores y Reseña: solo sus 4 colores de marca.
+  `check-admin.js` (MARCA) con los 4 nuevos.
+
+**Pruebas**: `t-tienda-novedades.js` (41: el filtro con bolsas, sueltas, 29,9 y 30,1 días, sin fecha, búsqueda; Promociones; los
+botones y su orden; los mensajes; la página, el mapa y la CSP; la letra; la paleta en las 4 páginas). Suite 5204, 0 fallas; check bien.
+
+**Sandbox** (1454 × 900, celular 375): la columna con Todos/Populares/Novedades/Promociones y las 10 categorías; 3 por fila de 354
+px (antes 4 de ~300). Novedades: Boldo Orgánico (alta hace 3 días). Producto cargado desde el panel ("Mix Navideno Prueba", costo
+$5.000, 60 %, 10 % de oferta → $8.000): sale en Novedades y en Promociones a $7.200 con la cinta -10%. Promociones: los 8 con oferta
+y sus precios ($12.000 → $10.200, $6.630 → $5.636, $5.130 → $4.361, $11.340 → $9.639, $10.200 → $8.670 el kilo, $16.530 →
+$14.051 el kilo, $16.830 → $14.306). Carrito 2 × $7.200 = $14.400; pedido #6 de retiro guardado con total $14.400, envío $0, 2 ×
+$7.200 (original $8.000, 10 %), y el stock de 20 a 18. Frutos secos → Todo/Almendras/Mixes/Nueces debajo; Semillas desde abajo sube
+a los productos. Celular: buscador, botones y 2 por fila, sin scroll de costado. El mapa con el pin en Manuel de Falla 6924. Sin
+errores de consola (solo el 404 de siempre de `config/siteContent`); ninguna lectura de `resenas`.
+
+**Al subir** (tienda): `npm run build` ya hecho; avisarle a la clienta (+F5). Si se confirma el 6924, ofrecer ponerlo en el resto
+del sitio (footer, retiro, ticket).
 
 ---
 
