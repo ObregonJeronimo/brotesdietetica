@@ -103,11 +103,11 @@ t('  la seguridad del sitio deja mostrar el mapa (www.google.com)', /frame-src [
 console.log('\n-- la letra y los colores --');
 t('la letra de la tienda a 17 px', /html \{ font-size: 106\.25%;/.test(css) && /body \{ font-family: var\(--font-body\); font-size: 1rem;/.test(css));
 t('  el título grande del inicio queda igual (dividido por 1,0625)', /font-size: clamp\(2\.7294rem, 7\.4vw, 5\.2706rem\)/.test(css) && /\.hero-title \{ font-size: 1\.8824rem; \}/.test(css));
-t('paleta Bosque y oro', /--brand-verde: #2f3d26;/.test(css) && /--brand-mostaza: #b08a4e;/.test(css) && /--brand-crudo: #ebe3d1;/.test(css) && /--brand-negro: #1c2117;/.test(css));
+t('paleta Bosque y oro', /--brand-verde: #3a5230;/.test(css) && /--brand-mostaza: #b08a4e;/.test(css) && /--brand-crudo: #ebe3d1;/.test(css) && /--brand-negro: #1c2117;/.test(css));
 t('  el texto secundario ya no es gris', /--color-text-light: #4f5a43;/.test(css));
 for (const f of ['politicas.html', 'mayoristas.html', 'resena.html']) {
   const s = leer(f);
-  t('  ' + f + ' con los mismos cuatro', s.includes('#2f3d26') && s.includes('#b08a4e') && s.includes('#ebe3d1') && !/--brand-verde: ?#3d402f/.test(s));
+  t('  ' + f + ' con los mismos cuatro', s.includes('#3a5230') && s.includes('#b08a4e') && s.includes('#ebe3d1') && !/--brand-verde: ?#3d402f/.test(s));
 }
 t('la columna de categorías solo en la compu (desde 992 px), 3 por fila desde 1200', /@media \(min-width: 992px\) \{\r?\n    \.products-section \.container \{ max-width: 1480px; \}/.test(tool) && /@media \(min-width: 1200px\) \{\r?\n    \.products-layout \.products-grid \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/.test(tool));
 t('styles.min.css y toolbar.min.css recompilados', leer('styles.min.css').includes('font-size:106.25%') && leer('toolbar.min.css').includes('.products-sidebar'));

@@ -27,19 +27,19 @@
 :root {
     /* --- Los cuatro corporativos, tal cual salen del brandbook --- */
     --brand-negro: #1c2117;               /* casi negro verdoso */
-    --brand-verde: #2f3d26;               /* verde bosque */
+    --brand-verde: #3a5230;               /* verde bosque, un toque mas claro (09/12: el #2f3d26 se leia gris) */
     --brand-mostaza: #b08a4e;             /* mostaza dorada */
     --brand-crudo: #ebe3d1;               /* arena calida */
     /* Los mismos en componentes sueltos, para poder usarlos con transparencia
        sin volver a escribir el numero en cada rgba(). */
-    --brand-verde-rgb: 47, 61, 38;
+    --brand-verde-rgb: 58, 82, 48;
     --brand-mostaza-rgb: 176, 138, 78;
     --brand-crudo-rgb: 235, 227, 209;
 
     /* --- Derivados. Entre parentesis, de donde sale cada uno --- */
     --color-primary: var(--brand-verde);
-    --color-primary-dark: #1f2a18;        /* verde bosque mas oscuro */
-    --color-primary-light: #a7b097;       /* verde + arena */
+    --color-primary-dark: #2b3d23;        /* verde bosque oscuro (antes #1f2a18, casi negro) */
+    --color-primary-light: #a8b998;       /* verde + arena */
     --color-secondary: var(--brand-mostaza);
     /* La mostaza pura como TEXTO da 3.08 sobre blanco y no pasa AA. Esta version
        oscurecida da 5.18 y es la que va cuando la mostaza tiene que leerse. */
@@ -222,7 +222,7 @@ img { max-width: 100%; height: auto; }
 }
 .hero-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.2rem; animation: fadeInUp 0.65s ease 0.4s both; }
 .btn-primary-custom { background: var(--color-primary-dark); color: var(--brand-crudo); padding: 0.85rem 1.75rem; border-radius: 50px; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; border: 2px solid var(--color-primary-dark); transition: transform var(--transition-fast), background-color var(--transition-fast); }
-.btn-primary-custom:hover { background: #141c10; border-color: #141c10; color: var(--brand-crudo); transform: translateY(-2px); }
+.btn-primary-custom:hover { background: #22311b; border-color: #22311b; color: var(--brand-crudo); transform: translateY(-2px); }
 /* El icono se adelanta al pasar el mouse */
 .btn-primary-custom i, .btn-outline-custom i { transition: transform var(--transition-fast); }
 .btn-primary-custom:hover i, .btn-outline-custom:hover i { transform: translateX(2px); }
@@ -399,8 +399,8 @@ img { max-width: 100%; height: auto; }
 .qty-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .qty-value { font-weight: 600; min-width: 30px; text-align: center; }
 .add-to-cart-btn { width: 100%; margin-top: auto; background: var(--color-primary); color: white; border: none; padding: 0.8rem; border-radius: var(--border-radius); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; transition: all var(--transition-normal); }
-@media (hover: hover){.add-to-cart-btn:hover:not(:disabled) { background: #435537; transform: translateY(-2px); }}
-.add-to-cart-btn:active:not(:disabled) { background: #435537; }
+@media (hover: hover){.add-to-cart-btn:hover:not(:disabled) { background: #47633b; transform: translateY(-2px); }}
+.add-to-cart-btn:active:not(:disabled) { background: #47633b; }
 .add-to-cart-btn:disabled { background: var(--brand-crudo); color: var(--color-text-light); cursor: not-allowed; }
 .add-to-cart-btn.added { background: var(--color-success); }
 .add-to-cart-btn.added:hover:not(:disabled) { background: var(--color-success); transform: none; }
@@ -447,8 +447,8 @@ img { max-width: 100%; height: auto; }
 .pdm-no-info { color: var(--color-text-light); font-style: italic; font-size: 0.88rem; }
 .pdm-no-info i { margin-right: 6px; }
 .pdm-add-btn { width: 100%; box-sizing: border-box; margin-top: 1.25rem; background: var(--color-primary); color: white; border: none; padding: 0.9rem 1rem; border-radius: 12px; font-weight: 600; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; transition: background 0.15s; overflow: visible; }
-@media (hover: hover){.pdm-add-btn:hover:not(:disabled) { background: #435537; }}
-.pdm-add-btn:active:not(:disabled) { background: #435537; }
+@media (hover: hover){.pdm-add-btn:hover:not(:disabled) { background: #47633b; }}
+.pdm-add-btn:active:not(:disabled) { background: #47633b; }
 .pdm-add-btn:disabled { background: var(--brand-crudo); color: var(--color-text-light); cursor: not-allowed; }
 .pdm-add-btn.added { background: var(--color-success); }
 @media (hover: hover){.pdm-add-btn.added:hover:not(:disabled) { background: var(--color-success); }}

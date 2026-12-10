@@ -4043,6 +4043,10 @@ la tienda (Políticas, Distribuidores y Reseña), porque `check-admin.js` exige 
   #868b75 (3,20). Los grises sueltos (#555, #333, #e0e0e0, #eee, #f3f3ee, los del hero) pasan a los de la paleta; en app.js los
   colores viejos escritos a mano pasan a variables. Políticas, Distribuidores y Reseña: solo sus 4 colores de marca.
   `check-admin.js` (MARCA) con los 4 nuevos.
+- **Segunda vuelta (Thiago, 09/12)**: "un toque más claro" en los verde bosque, porque para la clienta se veían grises: verde
+  #2f3d26 → **#3a5230** (botones Agregar, filtro elegido, precios; blanco encima 8,64) y el oscuro #1f2a18 → **#2b3d23** ("Ver
+  Productos", título del inicio, footer; 11,70); hovers #47633b y #22311b, verde claro #a8b998. También en las otras 3 páginas y
+  en check-admin.
 
 **Pruebas**: `t-tienda-novedades.js` (41: el filtro con bolsas, sueltas, 29,9 y 30,1 días, sin fecha, búsqueda; Promociones; los
 botones y su orden; los mensajes; la página, el mapa y la CSP; la letra; la paleta en las 4 páginas). Suite 5204, 0 fallas; check bien.

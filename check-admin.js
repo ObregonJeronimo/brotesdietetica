@@ -600,7 +600,7 @@ function contraste(a, b) {
    #161616, #3d402f, #a79066 y #dfe0d2. Cambiada en las cuatro paginas de la tienda. */
 const MARCA = {
   '--brand-negro': '#1c2117',
-  '--brand-verde': '#2f3d26',
+  '--brand-verde': '#3a5230',
   '--brand-mostaza': '#b08a4e',
   '--brand-crudo': '#ebe3d1',
 };
