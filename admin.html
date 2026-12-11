@@ -996,6 +996,10 @@
 .rc-tabla{width:100%;border-collapse:collapse;table-layout:fixed;font-size:0.82rem}
 .rc-c-prod{width:52%}
 .lp-c-prod{width:70%}.lp-c-precio{width:30%}
+/* El presupuesto (admin-presupuesto.js, 11/12/2026). */
+.pre-c-prod{width:43%}.pre-c-cant{width:15%}.pre-c-precio{width:24%}.pre-c-sub{width:18%}
+@media(max-width:700px){.rc-tabla.pre-tabla{table-layout:auto;font-size:0.76rem}.rc-tabla.pre-tabla th,.rc-tabla.pre-tabla td{padding:0.5rem 0.4rem;white-space:normal;overflow:visible;letter-spacing:0}.rc-tabla.pre-tabla td:last-child{white-space:nowrap}}
+.pre-avisos{margin-top:1rem;padding:0.7rem 1rem;border-radius:12px;background:var(--warning-bg);border:1px solid rgba(230,162,60,0.35);color:var(--warning);font-size:0.82rem;line-height:1.5}
 .precio-nota{display:block;font-size:0.72rem;line-height:1.35;margin-top:4px;color:#e6a23c}
 .precio-nota[hidden]{display:none}
 .rc-c-prov{width:30%}
@@ -1984,6 +1988,7 @@ html[data-letra] input[style^="width:120px"]{width:7.5rem!important}
         <div class="venta-pie">
           <div class="form-actions" style="margin-top:0">
             <button class="btn btn-secondary" onclick="closeVentaModal()">Cancelar</button>
+            <button class="btn btn-secondary" onclick="abrirPresupuesto('min')" title="Baja un PDF con estos productos y precios. No registra la venta."><i class="bi bi-file-earmark-text"></i> Presupuesto</button>
             <button class="btn btn-primary" onclick="saveVenta()" id="saveVentaBtn"><i class="bi bi-check-lg"></i> Registrar Venta</button>
           </div>
         </div>
@@ -9337,6 +9342,7 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
 <script src="admin-exportar.js"></script>
 <script src="admin-reporte-costos.js"></script>
 <script src="admin-lista-precios.js"></script>
+<script src="admin-presupuesto.js"></script>
 <script src="admin-proveedores.js"></script>
 <script src="admin-compras.js"></script>
 <script src="admin-listas-pedido.js"></script>
@@ -10101,11 +10107,14 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
         <div class="venta-pie">
           <div class="form-actions" style="margin-top:0">
             <button class="btn btn-secondary" onclick="closeVentaMayModal()">Cancelar</button>
+            <button class="btn btn-secondary" onclick="abrirPresupuesto('may')" title="Baja un PDF con estos productos y precios. No registra la venta."><i class="bi bi-file-earmark-text"></i> Presupuesto</button>
             <button class="btn btn-primary" onclick="saveVentaMay()" id="saveVentaMayBtn"><i class="bi bi-check-lg"></i> Registrar Venta</button>
           </div>
         </div>
       </div>
     </div></div>
+    <!-- El presupuesto en PDF (11/12/2026): lo arma admin-presupuesto.js. Va despues de las dos ventas para quedar encima. -->
+    <div class="modal-overlay" id="presupuestoModal"></div>
     <!-- MODAL CARGA MASIVA % MAYORISTA -->
     <div class="modal-overlay" id="mayoristaPctModal"><div class="modal-box" style="max-width:600px"><div class="modal-header"><h3><i class="bi bi-percent"></i> Asignar % Ganancia Mayorista</h3><button class="modal-close" onclick="document.getElementById('mayoristaPctModal').classList.remove('show')"><i class="bi bi-x-lg"></i></button></div>
     <p style="font-size:0.82rem;color:var(--text-dim);margin-bottom:1rem">Asigne el % de ganancia mayorista a cada grupo. Deje vac&iacute;o para no modificar ese grupo.</p>
