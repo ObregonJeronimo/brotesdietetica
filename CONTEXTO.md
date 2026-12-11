@@ -631,6 +631,12 @@ producción (de los "gramajes" viejos).
   título del inicio; **paleta "Bosque y oro"** (los 4 de marca con más vida, también en Políticas, Distribuidores y Reseña, y en
   `check-admin.js`). En el celular queda como estaba. `PENDIENTE.md` §1-bis BN.
 
+### 5.22 Lo del 11/12 (HECHO, probado en el sandbox, SIN SUBIR: commit local `19c3be2`)
+
+- **Presupuesto en PDF** (pedido de Thiago, la versión simple): botón "Presupuesto" en la venta de mostrador y en la mayorista; baja un PDF
+  con los productos, precios, descuentos y total de la venta abierta, para quién es y hasta cuándo vale. No registra nada.
+  `admin-presupuesto.js`. `PENDIENTE.md` §1-bis BO.
+
 ### Descartado el 09/12
 
 - **Seleccionados del mes y la letra más grande de la tienda** (hechos y probados el 04/12, nunca subidos): la clienta no los quiere.
@@ -721,6 +727,8 @@ producción (de los "gramajes" viejos).
 18. **La tienda con otra cara** (§5.21, 09/12, sin subir): que Thiago la vea, push con su OK, avisarle a la clienta (+F5). Promociones
     hoy sale vacía (ningún producto con % de oferta). El 6924 está solo en el mapa: si se confirma, ofrecer ponerlo en el resto.
 
+19. **El presupuesto en PDF** (§5.22, 11/12, sin subir): va con lo del 09/12 cuando Thiago avise; avisarle a la clienta (+F5).
+
 ### 7.2 Pendientes anotados en `PENDIENTE.md` §M (del 25/09)
 
 1. **El panel no puede crear pedidos telefónicos.** `firestore.rules` solo deja crear pedidos web.
@@ -788,7 +796,7 @@ Thiago le pasa este mensaje a Claude después del `/clear`:
 Hola Claude, retomamos Brotes Dietética (C:\Users\Thiago\Desktop\brotesdietetica). Hice un /clear, así que no tenés el historial del chat, pero no se perdió nada: está todo en el repo, en CONTEXTO.md, en PENDIENTE.md y en tu memoria del proyecto.
 
 Antes de hacer nada:
-1. Leé entero CONTEXTO.md: qué es el sistema, cómo trabajamos (sección 4), todo lo hecho (sección 5, hasta la 5.21), las decisiones (6) y los pendientes (7).
+1. Leé entero CONTEXTO.md: qué es el sistema, cómo trabajamos (sección 4), todo lo hecho (sección 5, hasta la 5.22), las decisiones (6) y los pendientes (7).
 2. Mirá PENDIENTE.md: lo de arriba de todo (las subidas del 25/11 y del 27/11) y las últimas secciones del 1-bis: BJ (precio editable de la ficha), BK (filtros del depurador) y BL (ocultar todas las bolsas o cada una).
 3. Revisá tu memoria del proyecto (MEMORY.md y sus archivos).
 
