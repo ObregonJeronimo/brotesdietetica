@@ -631,11 +631,11 @@ producción (de los "gramajes" viejos).
   título del inicio; **paleta "Bosque y oro"** (los 4 de marca con más vida, también en Políticas, Distribuidores y Reseña, y en
   `check-admin.js`). En el celular queda como estaba. `PENDIENTE.md` §1-bis BN.
 
-### 5.22 Lo del 11/12 (HECHO, probado en el sandbox, SIN SUBIR: commit local `19c3be2`)
+### 5.22 Lo del 11/12 (HECHO, probado en el sandbox, SIN SUBIR: commits locales `19c3be2` y `4e7439a`)
 
-- **Presupuesto en PDF** (pedido de Thiago, la versión simple): botón "Presupuesto" en la venta de mostrador y en la mayorista; baja un PDF
-  con los productos, precios, descuentos y total de la venta abierta, para quién es y hasta cuándo vale. No registra nada.
-  `admin-presupuesto.js`. `PENDIENTE.md` §1-bis BO.
+- **Presupuesto en PDF** (pedido de Thiago, la versión simple): botón "Presupuesto" en **Productos** (primero estuvo en la venta; pidió
+  pasarlo). Se buscan productos, se ponen cantidades, precios de mostrador o mayoristas y un descuento, y baja un PDF para mandar. Cobra lo
+  mismo que la venta y no registra nada. `admin-presupuesto.js`. `PENDIENTE.md` §1-bis BO.
 
 ### Descartado el 09/12
 

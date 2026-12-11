@@ -109,11 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
-### Hecho el 11/12 (SIN SUBIR, commit local `19c3be2`)
+### Hecho el 11/12 (SIN SUBIR, commits locales `19c3be2` y `4e7439a`)
 
-- **Presupuesto en PDF** (pedido de Thiago, la versión simple): botón "Presupuesto" en la venta de mostrador y en la mayorista. Baja un
-  PDF con lo cargado y no registra nada. Probado en el sandbox; suite 5246, 0 fallas. Detalle en §1-bis BO. Falta: push cuando Thiago
-  avise (junto con lo del 09/12) y avisarle a la clienta (+F5).
+- **Presupuesto en PDF, en Productos** (pedido de Thiago): botón "Presupuesto" al lado de "Exportar PDF M". Se buscan productos, se ponen
+  cantidades y baja un PDF; no registra nada. Primero se hizo en la venta y pidió pasarlo a Productos: las dos ventas quedaron como
+  estaban. Probado en el sandbox; suite 5262, 0 fallas. Detalle en §1-bis BO. Falta: push cuando Thiago avise (junto con lo del 09/12) y
+  avisarle a la clienta (+F5).
 - **Descartado** (Thiago, 11/12): subir los productos solos al catálogo de WhatsApp Business. No se hizo nada.
 
 ### Hecho el 09/12 (SIN SUBIR, commit local `7cae244`)
@@ -4072,32 +4073,36 @@ del sitio (footer, retiro, ticket).
 
 ---
 
-### BO) Presupuesto en PDF desde la venta · HECHO el 11/12/2026, SIN SUBIR (`19c3be2`)
+### BO) Presupuesto en PDF, en Productos · HECHO el 11/12/2026, SIN SUBIR (`19c3be2`, `4e7439a`)
 
-**Lo pedido** (Thiago, 11/12): poder hacer un presupuesto de varios productos. De las dos versiones propuestas eligió la simple: un PDF, sin
-guardar nada. La completa (guardar los presupuestos y pasarlos a venta) necesita una colección con sus reglas y decidir qué pasa si el
-precio cambió en el medio; queda para si la usan.
+**Lo pedido** (Thiago, 11/12): poder hacer un presupuesto de varios productos. Eligió la versión simple: un PDF, sin guardar nada (la completa,
+con presupuestos guardados que se pasan a venta, necesita una colección con sus reglas; queda para si la usan). Se hizo primero como un
+botón en las dos ventas; le gustó y pidió **sacarlo de ventas y ponerlo en Productos**.
 
-**Lo hecho** (`admin-presupuesto.js`, nuevo; dos botones, la ventana y unos estilos en `admin.html`; `check-admin.js`):
-- Botón **"Presupuesto"** al lado de Registrar Venta, en la minorista (también la de viandas, que es la misma ventana) y en la mayorista.
-  Abre una ventana con la lista y el total, **Para** (el cliente de la venta, o el nombre que se escriba), **Válido por** (1, 3, 7, 15 o 30
-  días; se acuerda del último en esa computadora) y **Aclaración** (opcional). "Bajar en PDF" y la venta sigue abierta como estaba.
-- **No registra nada**: ni venta, ni stock, ni caja, ni Historial. Cero escrituras.
-- **Los números son los de la venta**: `vistaItemsVenta`, `subtotalItem`, `calcularTotalesVenta` / `calcVentaMayTotales`. Un granel que sale
-  de dos bolsas es una sola línea. Lo que se baja es lo que se vio al abrir la ventana (`_pre`), aunque entre algo con la pistola atrás.
-- **El PDF**: logo, fecha, hasta cuándo vale, los datos del negocio (los de Factura, `facturaConfig`), los productos con su nombre público
-  (en la mayorista el interno, como en las listas de precios) y su tamaño, la oferta ("15% de descuento (antes $5.130)"), descuento, cupón,
-  envío o retiro, el total y "No válido como factura". Nunca el costo ni de qué bolsa sale.
-- **Avisos en la ventana, que no salen en el PDF**: algo en $0, sin precio mayorista (va al de mostrador), o sin ganancia con el descuento.
+**Lo hecho** (`admin-presupuesto.js`; el botón, la ventana y unos estilos en `admin.html`; `check-admin.js`). Las ventas, sin cambios:
+- Botón **"Presupuesto"** en Productos, al lado de "Exportar PDF M". La ventana: **Precios** (de mostrador o mayoristas), **Agregar producto**
+  (sin tildes, palabra por palabra, por nombre público o interno, tamaño, código o código de barras; visibles; primero el que se llama tal
+  cual; Enter agrega si no hay duda), la lista con cantidades, y Para, Válido por (1, 3, 7, 15 o 30 días), Descuento (%) y Aclaración.
+- Por unidad entra 1. Por peso entra **sin cantidad** y va derecho a los gramos; sin cantidad no deja bajar y dice cuál falta.
+- **No registra nada**: ni venta, ni stock, ni caja, ni Historial. Lo cargado queda en memoria: cerrado sin bajarlo, al volver sigue ahí;
+  después de bajarlo, el próximo arranca vacío. "Empezar de nuevo" saca todo.
+- **Cobra lo mismo que la venta** (`presupuestoItem`): la oferta en mostrador, la caja cerrada al mayorista, la mayorista sin ofertas, el
+  granel con bolsas al precio de la que toca por los gramos (`escalaPara`). El precio sale de la ficha cada vez. La prueba lo compara
+  contra `addVentaItem`, `addVentaMayItem`, `aplicarGranelVenta`, `calcularTotalesVenta` y `calcVentaMayTotales`. Una diferencia
+  posible de $1: si al vender el granel sale de dos bolsas, la venta redondea cada una por separado (ver §M).
+- **El PDF**: logo, fecha, hasta cuándo vale, los datos del negocio (los de Factura, `facturaConfig`), nombre público (en la mayorista el
+  interno, como en las listas de precios) con su tamaño, la oferta ("15% de descuento (antes $5.130)"), el descuento, el total y "No válido
+  como factura". Nunca el costo.
+- **Avisos en la ventana, que no salen en el PDF**: algo en $0, sin precio mayorista (va al de mostrador), una vianda en la mayorista, o sin
+  ganancia con el descuento.
+- La pistola no agrega con esta ventana abierta: avisa que hay que cerrarla (como con cualquier otra ventana). No se tocó.
 
-**Pruebas**: `t-presupuesto.js` (41). Suite 5246, 0 fallas; check bien.
+**Pruebas**: `t-presupuesto.js` (57). Suite 5262, 0 fallas; check bien.
 
-**Sandbox**: Nuez × 2 $50.660 + Harina de Arroz con 15% $4.361 + Chía 350 g $7.557 + Alfajor x12 caja cerrada $10.400 + Yerba 3,5 kg de
-dos bolsas $15.680 = $88.658 − 5% ($4.433) = **$84.225** en la venta, la ventana y el PDF. Antes y después de bajarlo, la base del
-emulador igual (ventas, stock, caja, historial). Después se registró esa venta (#41): $84.225, y recién ahí bajó el stock. Mayorista: $81.590
-− 25% = $61.192, con los avisos de Pistacho (sin mayorista) y de Nuez, Chía y Alfajor (sin ganancia). 46 renglones: 3 hojas, con los
-títulos repetidos y el total en la última. Escape cierra solo el presupuesto. Celular y letra al 150 y 200% sin números cortados.
-El envío y el cupón, solo con las pruebas automáticas (los envíos están apagados).
+**Sandbox**, con teclado y clics: Nuez × 2 $50.660 + Harina de Arroz con 15% $4.361 + Chía 350 g $7.557 + Yerba 3,5 kg $15.680 + Alfajor x12 caja
+cerrada $10.400 = $88.658 − 5% ($4.433) = **$84.225**, igual que la venta #41 registrada con lo mismo. En mayorista: $71.204 − 25% =
+$53.403, con los avisos. La base del emulador igual antes y después. Escape y volver a abrir conserva todo. Celular y letra al 150 y 200%
+sin números cortados. Buscar con 1.768 productos: 46 ms con una letra, unos 10 con dos.
 
 **Al subir** (solo panel): avisarle a la clienta (+F5).
 
