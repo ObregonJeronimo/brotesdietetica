@@ -1,13 +1,12 @@
 /**
- * PRESUPUESTO EN PDF (11/12/2026).
+ * PRESUPUESTO EN PDF, EN PRODUCTOS (11/12/2026).
  *
- * Pedido de Thiago, la versión simple: un botón "Presupuesto" en la venta de mostrador y en la
- * mayorista que baja un PDF con lo cargado. No registra nada.
+ * Pedido de Thiago: un botón "Presupuesto" en Productos. Se buscan productos, se ponen cantidades y se
+ * baja un PDF. No registra nada. (Primero estuvo en la venta; pidió pasarlo a Productos.)
  *
- * Lo que importa: que los números sean los de la venta (renglones, descuentos, cupón, envío y
- * total), que el costo y lo de puertas adentro no salgan, y que no escriba en la base.
- * Corre admin-presupuesto.js, admin-variantes.js, admin-escalas.js y las cuentas de admin.html de
- * verdad, con un PDF de mentira que anota lo que se escribe.
+ * Lo que importa: que cobre lo mismo que la venta. Se compara producto por producto contra
+ * addVentaItem, addVentaMayItem, aplicarGranelVenta, calcularTotalesVenta y calcVentaMayTotales de
+ * verdad. Y que el costo no salga, y que no escriba en la base. El PDF es de mentira: anota los textos.
  */
 const fs = require('fs');
 const path = require('path');
@@ -41,22 +40,31 @@ const PRODS = [
   { id: 'm160', nombre: 'Mani RC', gramaje: '160 g', gramajePadreId: 'm80', tipoVenta: 'unidad', precio: 1800, precioMayorista: 1500, costo: 900, stock: 9 },
   { id: 'al1', nombre: 'Alfajor ALG', nombreMostrado: 'Alfajor de algarroba', gramaje: 'x1', tipoVenta: 'unidad', precio: 1100, costo: 700, stock: 9 },
   { id: 'alf', nombre: 'Alfajor ALG x12', gramaje: 'x12', gramajePadreId: 'al1', tipoVenta: 'unidad', precio: 12000, costo: 8000, stock: 9 },
+  { id: 'ofe', nombre: 'Harina de arroz', codigo: '000077', codigoBarras: '7790001112223', tipoVenta: 'unidad', precio: 5130, precioMayorista: 3510, costo: 2700, descuento: 15, stock: 25 },
+  { id: 'caj', nombre: 'Barrita x20', tipoVenta: 'unidad', cajaCerrada: true, precio: 20000, precioMayorista: 15000, costo: 11000, descuento: 10, stock: 3 },
+  { id: 'pof', nombre: 'Mix tropical', tipoVenta: 'peso', precio: 16530, precioMayorista: 12000, costo: 9000, descuento: 15, stock: 900 },
+  { id: 'ocu', nombre: 'Harina oculta', tipoVenta: 'unidad', precio: 100, costo: 50, oculto: true },
+  { id: 'dep', nombre: 'Harina depurada', tipoVenta: 'unidad', precio: 100, costo: 50, depurado: true },
+  { id: 'via', nombre: 'Tarta de espinaca', tipoVenta: 'unidad', precio: 22000, precioMayorista: 15000, costo: 12000, lista: 'coc' },
   { id: 'y1', nombre: 'Yerba x 1 kg', gramaje: '1 kg', tipoVenta: 'peso', precio: 5001, precioMayorista: 4000, costo: 3000, stock: 1000 },
-  { id: 'y3', nombre: 'Yerba x 3 kg', gramaje: '3 kg', gramajePadreId: 'y1', tipoVenta: 'peso', precio: 4667, precioMayorista: 3800, costo: 2800, stock: 2500 },
+  { id: 'y3', nombre: 'Yerba x 3 kg', gramaje: '3 kg', gramajePadreId: 'y1', tipoVenta: 'peso', descuento: 5, precio: 4667, precioMayorista: 3800, costo: 2800, stock: 2500 },
 ];
 
 function panel(o) {
   const nodos = {};
-  const nodo = id => nodos[id] || (nodos[id] = { id, value: '', innerHTML: '', clases: new Set(),
+  const focos = [];
+  const nodo = id => nodos[id] || (nodos[id] = { id, value: '', innerHTML: '', hidden: false, disabled: false, clases: new Set(), focus() { focos.push(id); }, select() {},
     classList: { add: c => nodos[id].clases.add(c), remove: c => nodos[id].clases.delete(c), contains: c => nodos[id].clases.has(c) } });
-  ['presupuestoModal', 'ventaCliente', 'ventaMayCliente', 'ventaDescuentoPct', 'ventaMayDescuentoPct', 'preCliente', 'preDias', 'preNota', 'preBajar'].forEach(nodo);
+  ['presupuestoModal', 'preBusca', 'preRes', 'preLista', 'preAvisos', 'preCuentas', 'preTotal', 'preVaciar', 'preBajar', 'ventaDescuentoPct', 'ventaMayDescuentoPct', 'ventaMayBuscaProd'].forEach(nodo);
+  for (let k = 0; k < 8; k++) ['preCant-', 'prePrecio-', 'preSub-', 'preKg-'].forEach(x => nodo(x + k));
   const avisos = [], escrito = [], guardado = {};
   const tocaBase = () => { throw new Error('tocó la base'); };
   const ctx = { console, Math, Number, String, Object, Array, Set, Map, Date, JSON, Intl, Promise, parseInt, parseFloat, isNaN, RegExp,
-    allProducts: PRODS, nodos, avisos, escrito,
+    allProducts: PRODS, nodos, avisos, escrito, focos, confirma: true,
     document: { getElementById: id => nodos[id] || null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({}) },
     localStorage: { getItem: k => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = v; } }, guardado,
     showAdminToast: (m, c) => avisos.push([m, c]), logAction: tocaBase, db: { collection: tocaBase, batch: tocaBase, runTransaction: tocaBase },
+    pedirConfirmacion: async () => ctx.confirma, esVianda: p => p.lista === 'coc',
     NEGOCIO: { nombre: 'Brotes Dietética', direccionCompleta: 'Manuel de Falla, X5021 Córdoba', telefonoDisplay: '351', email: 'a@b', instagram: 'brotes' },
     setTimeout, clearTimeout };
   ctx.window = ctx;
@@ -70,109 +78,161 @@ function panel(o) {
       save(n) { ctx.archivo = n; } };
     return d; } };
   vm.createContext(ctx);
-  const V = o || {};
-  vm.runInContext('let ventaItems=' + JSON.stringify(V.min || []) + ';let ventaMayItems=' + JSON.stringify(V.may || []) + ';' +
-    'let ventaTipoEntrega=' + JSON.stringify(V.entrega || 'retiro') + ';let ventaMayTipoEntrega=' + JSON.stringify(V.entrega || 'retiro') + ';' +
-    'let ENVIO_PRECIO=2000,ENVIO_GRATIS_DESDE=100000,HACE_ENVIOS=false,editingVentaId=null,editingVentaMayId=null,ventasData=[];' +
-    ['esPorPeso', 'fmtPeso', 'fmtCantidad', 'precioConDsc', 'subtotalItem', 'costoItem', 'calcularTotalesVenta', 'calcVentaMayTotales'].map(n => cuerpo(HTML, n)).join('') +
-    cuerpo(leer('admin-costos.js'), '_mayoristaSinGanancia') + cuerpo(leer('admin-reporte-costos.js'), '_rcCampo'), ctx);
+  vm.runInContext('let ventaItems=[],ventaMayItems=[],ventaTipoEntrega="retiro",ventaMayTipoEntrega="retiro",ENVIO_PRECIO=2000,ENVIO_GRATIS_DESDE=100000,HACE_ENVIOS=false,' +
+    'editingVentaId=null,editingVentaMayId=null,ventasData=[];function renderVentaItems(){}function renderVentaMayItems(){}' +
+    ['esPorPeso', 'fmtPeso', 'fmtCantidad', 'precioConDsc', 'subtotalItem', 'costoItem', 'calcularTotalesVenta', 'calcVentaMayTotales', 'addVentaItem', 'addVentaMayItem'].map(n => cuerpo(HTML, n)).join('') +
+    cuerpo(leer('admin-costos.js'), '_mayoristaSinGanancia') + cuerpo(leer('admin-reporte-costos.js'), '_rcCampo') + cuerpo(leer('admin-reporte-costos.js'), '_rcNorm'), ctx);
   vm.runInContext(leer('admin-variantes.js'), ctx);
   vm.runInContext(leer('admin-escalas.js'), ctx);
   vm.runInContext(PRE, ctx);
-  if (V.dsc) { nodos.ventaDescuentoPct.value = String(V.dsc); nodos.ventaMayDescuentoPct.value = String(V.dsc); }
-  if (V.cupon) ctx._pedidoCuponVenta = { codigo: 'X', monto: V.cupon };
-  nodos.ventaCliente.value = V.cliente || ''; nodos.ventaMayCliente.value = V.cliente || '';
   ctx.evalua = s => vm.runInContext(s, ctx);
+  ctx.abrirPresupuesto();
+  /* Carga como lo hace una persona: agregar y escribir la cantidad. */
+  ctx.cargar = lista => lista.forEach(([id, n]) => {
+    ctx.presupuestoAgregar(id);
+    ctx.presupuestoCantidad(ctx.evalua('_pre.items.length') - 1, String(n));
+  });
+  if (o) ctx.cargar(o);
   return ctx;
 }
-const it = (id, cantidad, mas) => { const p = PRODS.find(x => x.id === id); return Object.assign({ id, nombre: p.nombre, precio: p.precio, costo: p.costo, cantidad, descuento: 0, tipoVenta: p.tipoVenta }, mas || {}); };
 const textos = p => p.escrito.map(x => x.s);
-const suma = d => d.lineas.reduce((s, l) => s + l.subtotal, 0);
 
 (async () => {
-  console.log('\n-- los números son los de la venta --');
-  let p = panel({ min: [it('ace', 2, { descuento: 10 }), it('chi', 250), it('gra', 3)], cliente: 'Juan Pérez' });
-  let d = p.presupuestoDatos('min');
-  t('cada renglón con su cantidad, precio y subtotal', JSON.stringify(d.lineas.map(l => [l.cantidad, l.precio, l.subtotal])) ===
-    JSON.stringify([['2', 7200, 14400], ['250 g', 21590, 5398], ['3', 4500, 13500]]), d.lineas);
-  t('el total es el de la venta', d.total === p.evalua('calcularTotalesVenta().total') && d.total === 33298 && suma(d) === d.subtotal, d);
-  t('el nombre público, y el tamaño si no lo dice', JSON.stringify(d.lineas.map(l => l.nombre)) === JSON.stringify(['Aceite de oliva', 'Semilla de chía', 'Granola 500 g']), d.lineas.map(l => l.nombre));
-  t('el cliente de la venta', d.cliente === 'Juan Pérez');
-  t('"Consumidor Final" no va como nombre', panel({ min: [it('gra', 1)], cliente: 'Consumidor Final' }).presupuestoDatos('min').cliente === '');
+  console.log('\n-- cobra lo mismo que la venta --');
+  const casos = [['ace', 3], ['chi', 250], ['gra', 2], ['ofe', 7], ['caj', 2], ['pof', 330], ['m80', 1], ['m160', 4], ['alf', 1]];
+  for (const may of [false, true]) {
+    const mal = [];
+    for (const [id, n] of casos) {
+      const p = panel([[id, n]]);
+      p.presupuestoPrecios(may);
+      p.evalua(may ? "addVentaMayItem('" + id + "')" : "addVentaItem('" + id + "')");
+      p.evalua((may ? 'ventaMayItems' : 'ventaItems') + '[0].cantidad=' + n);
+      const v = JSON.parse(p.evalua('JSON.stringify((i=>({lista:i.precio,descuento:i.descuento,precio:precioConDsc(i),subtotal:subtotalItem(i),costo:i.costo,cantidad:fmtCantidad(i)}))(' + (may ? 'ventaMayItems' : 'ventaItems') + '[0]))'));
+      const l = p.presupuestoDatos().lineas[0];
+      if (!Object.keys(v).every(k => v[k] === l[k])) mal.push({ id, v, l });
+    }
+    t((may ? 'mayorista' : 'mostrador') + ': unidad, peso, con oferta, caja cerrada y presentaciones (' + casos.length + ')', !mal.length, mal);
+    /* El granel con bolsas: el precio de la que toca, con su oferta. Con stock en esa bolsa la venta es un solo renglón. */
+    const malG = [];
+    for (const g of [100, 700, 1000, 2900, 3000, 3100, 12345]) {
+      const p = panel([['y3', g]]);
+      p.presupuestoPrecios(may);
+      p.evalua("(()=>{const e=escalasDe(allProducts.find(x=>x.id==='y1'));const c=escalaPara(e," + g + ");aplicarGranelVenta(e,c,[{escala:c,gramos:" + g + "}],'" + (may ? 'may' : 'min') + "');})()");
+      const lista = may ? 'ventaMayItems' : 'ventaItems';
+      const v = JSON.parse(p.evalua('JSON.stringify([' + lista + '.length,' + lista + '[0].precio,' + lista + '[0].descuento,subtotalItem(' + lista + '[0]),' + lista + '[0].costo,' + lista + '[0].nombre])'));
+      const l = p.presupuestoDatos().lineas[0];
+      if (JSON.stringify(v) !== JSON.stringify([1, l.lista, l.descuento, l.subtotal, l.costo, l.nombre])) malG.push({ g, v, l });
+    }
+    t('  y el granel con bolsas, de 100 g a 12 kg', !malG.length, malG);
+  }
+  let p = panel(casos);
+  p.presupuestoDescuento('13,5');
+  casos.forEach(([id, n], k) => p.evalua("addVentaItem('" + id + "');ventaItems[" + k + '].cantidad=' + n));
+  p.nodos.ventaDescuentoPct.value = '13.5';
+  let d = p.presupuestoDatos(), v = p.evalua('calcularTotalesVenta()');
+  t('el total con un 13,5% de descuento, igual al de la venta', d.subtotal === v.subtotal && d.descuentoMonto === v.descuentoMonto && d.total === v.total && d.descuentoMonto > 0, [d.total, v.total]);
+  p.presupuestoPrecios(true);
+  casos.forEach(([id, n], k) => p.evalua("addVentaMayItem('" + id + "');ventaMayItems[" + k + '].cantidad=' + n));
+  p.nodos.ventaMayDescuentoPct.value = '13.5';
+  d = p.presupuestoDatos(); v = p.evalua('calcVentaMayTotales()');
+  t('  y en la mayorista', d.subtotal === v.subtotal && d.descuentoMonto === v.descuentoMonto && d.total === v.total, [d.total, v.total]);
+  t('el descuento: vacío o mal escrito es 0, y no pasa de 100', (() => { const r = []; for (const x of ['', 'abc', '-5', '250', '7.5']) { p.presupuestoDescuento(x); r.push(p.presupuestoDatos().descuentoPct); } return JSON.stringify(r) === '[0,0,0,100,7.5]'; })());
 
-  p = panel({ min: [it('ace', 5), it('gra', 1)], dsc: 13.5, cupon: 1000, entrega: 'envio' });
-  p.evalua('HACE_ENVIOS=true');
-  d = p.presupuestoDatos('min');
-  t('descuento general, cupón y envío: 44.500 - 6.008 - 1.000 + 2.000 = 39.492', d.subtotal === 44500 && d.descuentoMonto === 6008 && d.cuponMonto === 1000 && d.envio === 2000 && d.total === 39492, d);
+  console.log('\n-- los nombres --');
+  p = panel([['ace', 1], ['gra', 1], ['m80', 1], ['m160', 1], ['alf', 1], ['y1', 500]]);
+  let n = p.presupuestoDatos().lineas.map(l => l.nombre);
+  t('el público, con el tamaño que falte', JSON.stringify(n) === JSON.stringify(['Aceite de oliva', 'Granola 500 g', 'Mani RC x 80 g', 'Mani RC x 160 g', 'Alfajor de algarroba x12', 'Yerba']), n);
+  p.presupuestoPrecios(true);
+  t('en la mayorista el interno, como en su lista de precios', p.presupuestoDatos().lineas[0].nombre === 'ACEITE OLIVA INT' && p.presupuestoDatos().lineas[4].nombre === 'Alfajor ALG x12', p.presupuestoDatos().lineas.map(l => l.nombre));
 
-  p.abrirPresupuesto('min');
-  t('  la ventana dice las cuentas al lado del total', p.nodos.presupuestoModal.innerHTML.includes('Subtotal $44.500 · Descuento (13,5%) -$6.008 · Cupón -$1.000 · Envío $2.000</span>'), p.nodos.presupuestoModal.innerHTML.slice(-700));
-  await p.presupuestoBajar();
-  const tc = textos(p);
-  t('  y el PDF también', ['Subtotal', '$44.500', 'Descuento (13,5%)', '-$6.008', 'Cupón', '-$1.000', 'Envío', '$2.000', '$39.492'].every(s => tc.includes(s)) && !tc.some(s => /Retiro/.test(s)), tc);
+  console.log('\n-- el buscador --');
+  p = panel();
+  const ids = q => JSON.parse(p.evalua('JSON.stringify(presupuestoResultados(' + JSON.stringify(q) + ').map(x=>x.id))'));
+  t('sin tildes ni mayúsculas, palabra por palabra', JSON.stringify(ids('CHÍA semilla')) === '["chi"]' && JSON.stringify(ids('arroz')) === '["ofe"]', [ids('CHÍA semilla'), ids('arroz')]);
+  t('por el nombre público, el interno, el código o el de barras', ids('aceite de oliva')[0] === 'ace' && ids('oliva int')[0] === 'ace' && ids('000077')[0] === 'ofe' && ids('7790001112223')[0] === 'ofe');
+  t('una presentación, también por el nombre público de su producto', JSON.stringify(ids('algarroba')) === '["al1","alf"]', ids('algarroba'));
+  t('sin los ocultos ni los depurados', JSON.stringify(ids('harina')) === '["ofe"]', ids('harina'));
+  t('un granel con bolsas es un solo resultado; las presentaciones, una por una', JSON.stringify(ids('yerba')) === '["y1"]' && JSON.stringify(ids('mani')) === '["m80","m160"]', [ids('yerba'), ids('mani')]);
+  p.nodos.preBusca.value = 'yer'; p.presupuestoBuscar();
+  t('muestra el precio y las bolsas', !p.nodos.preRes.hidden && /Yerba/.test(p.nodos.preRes.innerHTML) && /\$5\.001 el kilo/.test(p.nodos.preRes.innerHTML) && />3 kg</.test(p.nodos.preRes.innerHTML), p.nodos.preRes.innerHTML);
+  p.nodos.preBusca.value = 'mani'; p.presupuestoEnter();
+  t('Enter con varios no agrega', p.evalua('_pre.items.length') === 0);
+  const otros = panel();
+  otros.allProducts = PRODS.concat([{ id: 'of2', nombre: 'Barra con harina de arroz', tipoVenta: 'unidad', precio: 1 }, { id: 'of3', nombre: 'Harina de arroz tostada', tipoVenta: 'unidad', precio: 1 }]).reverse();
+  otros.nodos.preBusca.value = 'Harina de  ARROZ';
+  t('el que se llama tal cual sale primero, después los que empiezan así', otros.evalua("presupuestoResultados('Harina de  ARROZ').map(x=>x.id).join()") === 'ofe,of3,of2');
+  otros.presupuestoEnter();
+  t('  y Enter lo agrega aunque haya otros parecidos', otros.evalua('JSON.stringify(_pre.items)') === '[{"id":"ofe","cantidad":1}]');
+  p.nodos.preBusca.value = 'arroz'; p.presupuestoEnter();
+  t('Enter con uno solo lo agrega, limpia el buscador y sigue ahí', p.evalua('_pre.items.length') === 1 && p.nodos.preBusca.value === '' && p.nodos.preRes.hidden && p.focos[p.focos.length - 1] === 'preBusca');
+  p.presupuestoAgregar('ofe');
+  t('el mismo otra vez suma uno', p.evalua('JSON.stringify(_pre.items)') === '[{"id":"ofe","cantidad":2}]');
+  p.presupuestoAgregar('chi');
+  t('por peso entra sin cantidad y va derecho a los gramos', p.evalua('_pre.items[1].cantidad') === 0 && p.focos[p.focos.length - 1] === 'preCant-1' && /Falta la cantidad/.test(p.nodos['preSub-1'].innerHTML));
+  p.presupuestoAgregar('y3'); p.presupuestoCantidad(2, '500'); p.presupuestoAgregar('y1');
+  t('las dos bolsas de un granel son el mismo renglón, y no le cambia los gramos', p.evalua('_pre.items.length') === 3 && p.evalua('_pre.items[2].cantidad') === 500);
 
-  p = panel({ min: [it('m80', 1), it('m160', 2)] });
-  t('presentaciones: dice cuál es', JSON.stringify(p.presupuestoDatos('min').lineas.map(l => l.nombre)) === JSON.stringify(['Mani RC x 80 g', 'Mani RC x 160 g']), p.presupuestoDatos('min').lineas);
-
-  p = panel({ min: [it('m80', 1), it('alf', 1)] });
-  t('una presentación sin nombre público usa el de su producto', p.presupuestoDatos('min').lineas[1].nombre === 'Alfajor de algarroba x12', p.presupuestoDatos('min').lineas);
-
-  const g = [it('y3', 2500, { nombre: 'Yerba', precio: 4667, escala: '3 kg', escalaId: 'y3' }), it('y1', 700, { nombre: 'Yerba', precio: 4667, escala: '3 kg', escalaId: 'y3' })];
-  p = panel({ min: g });
-  d = p.presupuestoDatos('min');
-  t('un granel que sale de dos bolsas es una sola línea, con la suma', d.lineas.length === 1 && d.lineas[0].cantidad === '3,2 kg' && d.lineas[0].nombre === 'Yerba' && d.lineas[0].subtotal === 11668 + 3267 && d.total === 14935, d);
-
-  console.log('\n-- mayorista --');
-  p = panel({ may: [it('ace', 10, { precio: 6500 }), it('chi', 1000), it('gra', 2, { precio: 3600 })], dsc: 5, cliente: 'Almacén Sol' });
-  d = p.presupuestoDatos('may');
-  t('con sus precios y su descuento', d.may && d.subtotal === 65000 + 21590 + 7200 && d.total === p.evalua('calcVentaMayTotales().total') && d.total === 93790 - 4690, d);
-  t('el nombre, como en la lista mayorista', d.lineas[0].nombre === 'ACEITE OLIVA INT');
-
-  console.log('\n-- los avisos de la ventana (no salen en el PDF) --');
-  let a = p.evalua("presupuestoAvisos('may',presupuestoDatos('may'))");
-  t('sin precio mayorista, lo dice', a.some(x => /No tiene precio mayorista y va al de mostrador: Semilla de chía\./.test(x)), a);
-  t('con el descuento no deja ganancia, lo dice con los números', a.some(x => /no ganás nada.*Granola \(\$3\.420, costó \$3\.500\)/.test(x)), a);
-  p = panel({ min: [it('cero', 1), it('ace', 1)] });
-  a = p.evalua("presupuestoAvisos('min',presupuestoDatos('min'))");
-  t('un precio en $0, lo dice', a.length === 1 && /Está en \$0: Sin precio\./.test(a[0]), a);
-  p = panel({ min: [it('ace', 1)] });
-  t('si está todo bien, ninguno', p.evalua("presupuestoAvisos('min',presupuestoDatos('min'))").length === 0);
+  console.log('\n-- los avisos (no salen en el PDF) --');
+  const av = q => JSON.parse(q.evalua('JSON.stringify(presupuestoAvisos(presupuestoDatos()))'));
+  p = panel([['ace', 10], ['chi', 1000], ['gra', 2], ['via', 1]]);
+  t('en mostrador, con todo bien, ninguno', av(p).length === 0 && p.nodos.preAvisos.hidden, av(p));
+  p.presupuestoPrecios(true); p.presupuestoDescuento('5');
+  let a = av(p);
+  t('sin precio mayorista', a.some(x => x === 'No tiene precio mayorista y va al de mostrador: Semilla de chía.'), a);
+  t('sin ganancia con el descuento, con los números', a.some(x => /^Con este precio no ganás nada.*Granola 500 g \(\$3\.420, costó \$3\.500\)\.$/.test(x)), a);
+  t('una vianda en la mayorista', a.some(x => /no se venden por mayor: Tarta de espinaca\./.test(x)), a);
+  p = panel([['cero', 1], ['ace', 1]]);
+  t('algo en $0', JSON.stringify(av(p)) === '["Está en $0: Sin precio."]' && /Sin precio/.test(p.nodos.preAvisos.innerHTML), av(p));
 
   console.log('\n-- la ventana y el PDF --');
-  p = panel({});
-  p.abrirPresupuesto('min');
-  t('sin productos avisa y no abre', !p.nodos.presupuestoModal.clases.has('show') && /Agregá al menos un producto/.test(p.avisos[0][0]));
+  p = panel();
+  t('abre vacía, con Bajar apagado', p.nodos.presupuestoModal.clases.has('show') && p.nodos.preBajar.disabled && /Todavía no agregaste/.test(p.nodos.preLista.innerHTML));
+  t('dice que no es una venta', /No es una venta/.test(p.nodos.presupuestoModal.innerHTML));
+  await p.presupuestoBajar();
+  t('sin productos no baja', !p.archivo && /Agregá al menos un producto/.test(p.avisos[0][0]));
+  p.presupuestoAgregar('ace'); p.presupuestoAgregar('chi');
+  await p.presupuestoBajar();
+  t('con una cantidad sin poner no baja: dice cuál y va ahí', !p.archivo && p.avisos[1][0] === 'Falta la cantidad de Semilla de chía' && p.focos[p.focos.length - 1] === 'preCant-1', p.avisos);
 
-  p = panel({ min: [it('ace', 2, { descuento: 10 }), it('chi', 250)], cliente: 'Juan <b>Pérez</b>' });
-  const antes = p.evalua('JSON.stringify(ventaItems)');
-  p.abrirPresupuesto('min');
-  const v = p.nodos.presupuestoModal.innerHTML;
-  t('abre con el total de la venta', p.nodos.presupuestoModal.clases.has('show') && v.includes('TOTAL: $19.798'), v.slice(-600));
-  t('dice que no registra la venta', /No registra la venta/.test(v));
-  t('el nombre va escapado', v.includes('value="Juan &lt;b&gt;Pérez&lt;/b&gt;"') && !v.includes('<b>Pérez'));
-  t('arranca en 7 días', /<option value="7" selected>/.test(v));
-  p.nodos.preCliente.value = 'Ana Nuñez 🌱'; p.nodos.preDias.value = '15'; p.nodos.preNota.value = 'Entrega el “martes”';
-  /* Si entra algo a la venta con la ventana abierta (la pistola), el PDF es lo que se vio. */
-  p.evalua("ventaItems.push({id:'gra',nombre:'Granola',precio:4500,cantidad:1,descuento:0,tipoVenta:'unidad'})");
+  p = panel([['ace', 2], ['chi', 250], ['ofe', 1], ['y1', 3200]]);
+  p.presupuestoDescuento('5');
+  p.presupuestoCambio('cliente', 'Ana Nuñez 🌱 <b>'); p.presupuestoCambio('nota', 'Entrega el “martes”'); p.presupuestoDias('15');
+  /* 16.000 + 5.398 + 4.361 + 3,2 kg a 4.434 (4.667 - 5%) = 14.189 -> 39.948; 5% = 1.997 */
+  t('la ventana: cuentas y total', p.nodos.preTotal.innerHTML === 'TOTAL: $37.951' && p.nodos.preCuentas.innerHTML === 'Subtotal $39.948 · Descuento (5%) -$1.997', [p.nodos.preTotal.innerHTML, p.nodos.preCuentas.innerHTML]);
+  t('  debajo de los gramos dice cuánto es', p.nodos['preKg-3'].innerHTML === '3,2 kg' && p.nodos['preKg-1'].innerHTML === '250 g' && p.nodos['preKg-0'].innerHTML === '');
   await p.presupuestoBajar();
   let x = textos(p);
-  t('baja el PDF con el total que se vio', x.includes('$19.798') && !x.some(s => /Granola/.test(s)), x);
-  t('los renglones', ['Aceite de oliva', '2', '$7.200', '$14.400', '10% de descuento (antes $8.000)', 'Semilla de chía', '250 g', '$21.590 el kilo', '$5.398'].every(s => x.includes(s)), x);
-  t('a nombre de quien se escribió, sin el emoji que rompe la letra', x.includes('Ana Nuñez'), x);
-  t('la aclaración, con comillas comunes', x.includes('Entrega el "martes"'), x);
-  const f = n => { const q = new Date(); q.setDate(q.getDate() + n); return String(q.getDate()).padStart(2, '0') + '/' + String(q.getMonth() + 1).padStart(2, '0') + '/' + q.getFullYear(); };
-  t('la fecha y hasta cuándo vale (15 días)', x.includes('Fecha: ' + f(0)) && x.includes('Válido hasta el ' + f(15)), x);
-  t('"No válido como factura" y el retiro', x.includes('Presupuesto. No válido como factura.') && x.some(s => /^Retiro en el local: Manuel de Falla/.test(s)));
-  t('el costo no sale por ningún lado', !x.some(s => /5\.000|13\.000|costo|costó/i.test(s)), x);
-  t('el archivo, con el nombre del cliente', p.archivo === 'Presupuesto Brotes - Ana Nunez - ' + f(0).replace(/\//g, '-') + '.pdf', p.archivo);
-  t('se cierra y avisa que la venta no se registró', !p.nodos.presupuestoModal.clases.has('show') && /no se registró/.test(p.avisos[p.avisos.length - 1][0]) && p.avisos[p.avisos.length - 1][1] === 'success', p.avisos);
+  t('el PDF: los renglones', ['Aceite de oliva', '$8.000', '$16.000', 'Semilla de chía', '250 g', '$21.590 el kilo', '$5.398', '15% de descuento (antes $5.130)', '$4.361', 'Yerba', '3,2 kg', '$4.434 el kilo', '$14.189'].every(s => x.includes(s)), x);
+  t('  las cuentas y el total', ['Subtotal', '$39.948', 'Descuento (5%)', '-$1.997', 'TOTAL', '$37.951'].every(s => x.includes(s)), x);
+  t('  el nombre sin el emoji que rompe la letra, y la aclaración', x.includes('Ana Nuñez <b>') && x.includes('Entrega el "martes"'), x);
+  const f = k => { const q = new Date(); q.setDate(q.getDate() + k); return String(q.getDate()).padStart(2, '0') + '/' + String(q.getMonth() + 1).padStart(2, '0') + '/' + q.getFullYear(); };
+  t('  la fecha y hasta cuándo vale (15 días)', x.includes('Fecha: ' + f(0)) && x.includes('Válido hasta el ' + f(15)), x);
+  t('  "No válido como factura" y el retiro', x.includes('Presupuesto. No válido como factura.') && x.some(s => /^Retiro en el local: Manuel de Falla/.test(s)));
+  t('  el costo no sale por ningún lado', !x.some(s => /5\.000|13\.000|2\.700|2\.800|cost/i.test(s)), x);
+  t('  el archivo, con el nombre del cliente', p.archivo === 'Presupuesto Brotes - Ana Nunez b - ' + f(0).replace(/\//g, '-') + '.pdf', p.archivo);
+  t('  "Precios mayoristas" solo en la mayorista', !x.includes('Precios mayoristas'));
   t('los 15 días quedan para la próxima', p.guardado.brotesPresupuestoDias === '15');
-  t('no tocó los renglones de la venta', p.evalua('JSON.stringify(ventaItems.slice(0,2))') === antes);
+  p.presupuestoPrecios(true); p.escrito.length = 0; await p.presupuestoBajar();
+  t('  y en la mayorista sí', textos(p).includes('Precios mayoristas'));
+
+  console.log('\n-- cerrar y volver --');
+  p = panel([['ace', 2]]); p.presupuestoCambio('cliente', 'Ana "la de enfrente"');
+  p.cerrarPresupuesto(); p.abrirPresupuesto();
+  t('cerrado sin bajarlo, sigue todo ahí (y el nombre va escapado)', p.evalua('_pre.items.length') === 1 && p.nodos.presupuestoModal.innerHTML.includes('value="Ana &quot;la de enfrente&quot;"'));
+  await p.presupuestoBajar(); p.cerrarPresupuesto(); p.abrirPresupuesto();
+  t('después de bajarlo, el próximo arranca vacío', p.evalua('_pre.items.length') === 0 && p.evalua('_pre.cliente') === '');
+  p.cargar([['ace', 2]]); await p.presupuestoBajar(); p.presupuestoCantidad(0, '5'); p.cerrarPresupuesto(); p.abrirPresupuesto();
+  t('pero si se cambió algo después de bajarlo, se conserva', p.evalua('_pre.items[0].cantidad') === 5);
+  p.presupuestoAgregar('gra'); p.confirma = false; await p.presupuestoVaciar();
+  t('"Empezar de nuevo" pregunta si hay varios', p.evalua('_pre.items.length') === 2);
+  p.confirma = true; await p.presupuestoVaciar();
+  t('  y los saca', p.evalua('_pre.items.length') === 0);
+  p.cargar([['ace', 2], ['gra', 3]]); p.presupuestoSacar(0);
+  t('sacar uno deja el otro con su cantidad', p.evalua('JSON.stringify(_pre.items)') === '[{"id":"gra","cantidad":3}]');
 
   console.log('\n-- un presupuesto largo --');
-  const muchos = []; for (let i = 0; i < 60; i++) muchos.push({ id: 'x' + i, nombre: 'Producto con un nombre bastante largo para ocupar dos renglones numero ' + i, precio: 1000 + i, costo: 500, cantidad: 2, descuento: 0, tipoVenta: 'unidad' });
-  p = panel({ min: muchos });
-  p.abrirPresupuesto('min'); p.nodos.preDias.value = '7';
+  const muchos = []; for (let i = 0; i < 60; i++) muchos.push({ id: 'x' + i, nombre: 'Producto con un nombre bastante largo para ocupar dos renglones numero ' + i, precio: 1000 + i, costo: 500, tipoVenta: 'unidad' });
+  p = panel(); p.allProducts = muchos; p.cargar(muchos.map(q => [q.id, 2]));
   await p.presupuestoBajar();
   x = p.escrito;
   const hojas = Math.max(...x.map(o => o.hoja));
@@ -181,12 +241,12 @@ const suma = d => d.lineas.reduce((s, l) => s + l.subtotal, 0);
   t('  el total, en la última', x.find(o => o.s === 'TOTAL').hoja === hojas);
 
   console.log('\n-- en el panel --');
-  t('el botón en la venta y en la mayorista', /onclick="abrirPresupuesto\('min'\)"/.test(HTML) && /onclick="abrirPresupuesto\('may'\)"/.test(HTML));
-  t('la ventana está después de las dos ventas (queda encima, y Escape cierra esa primero)',
-    HTML.indexOf('id="presupuestoModal"') > HTML.indexOf('id="ventaMayModal"') && HTML.indexOf('id="ventaMayModal"') > HTML.indexOf('id="ventaModal"'));
+  const prodsHtml = HTML.slice(HTML.indexOf('id="sec-products"'), HTML.indexOf('id="sec-stock"'));
+  t('el botón está en Productos', /onclick="abrirPresupuesto\(\)"[^>]*>.{0,60}Presupuesto<\/button>/.test(prodsHtml));
+  t('  y en ningún otro lado: salió de las dos ventas', (HTML.match(/abrirPresupuesto\(/g) || []).length === 1);
+  t('el módulo no mira la venta abierta', !/ventaItems|ventaMayItems|calcularTotalesVenta\(|_pedidoCuponVenta/.test(PRE));
   t('se carga después del reporte de costos (usa sus campos)', HTML.indexOf('<script src="admin-presupuesto.js">') > HTML.indexOf('<script src="admin-reporte-costos.js">'));
-  t('en el celular la lista no recorta los números', /@media\(max-width:700px\)\{\.rc-tabla\.pre-tabla\{table-layout:auto/.test(HTML) && /class="rc-tabla pre-tabla"/.test(PRE));
-  t('el módulo no escribe en la base', !/\bdb\.|logAction|\.add\(\{|firebase/.test(PRE));
+  t('el módulo no escribe en la base', !/\bdb\.|logAction|firebase/.test(PRE));
 
   console.log('\n' + ok + ' pasaron, ' + fail + ' fallaron');
   process.exit(fail ? 1 : 0);
