@@ -623,7 +623,7 @@ producción (de los "gramajes" viejos).
   cuáles", y cada bolsa del panel tiene su ojito. Antes solo se ocultaba la principal y las otras salían sueltas en la tienda (13
   productos y 28 bolsas en producción). `PENDIENTE.md` §1-bis BL.
 
-### 5.21 Lo del 09/12 (HECHO, probado en el sandbox, SIN SUBIR: commit local `7cae244`)
+### 5.21 Lo del 09/12 (subido a producción el 11/12, push hasta `8de73d1`, verificado)
 
 - **La tienda con otra cara** (pedido de Thiago): en la compu las categorías en una columna a la izquierda y los productos 3 por fila,
   más grandes (12 por página); filtros **Novedades** (cargados en los últimos 30 días) y **Promociones** (con % de oferta; reemplaza a
@@ -631,7 +631,7 @@ producción (de los "gramajes" viejos).
   título del inicio; **paleta "Bosque y oro"** (los 4 de marca con más vida, también en Políticas, Distribuidores y Reseña, y en
   `check-admin.js`). En el celular queda como estaba. `PENDIENTE.md` §1-bis BN.
 
-### 5.22 Lo del 11/12 (HECHO, probado en el sandbox, SIN SUBIR: commits locales `19c3be2` y `4e7439a`)
+### 5.22 Lo del 11/12 (subido a producción el 11/12, push hasta `8de73d1`, verificado)
 
 - **Presupuesto en PDF** (pedido de Thiago, la versión simple): botón "Presupuesto" en **Productos** (primero estuvo en la venta; pidió
   pasarlo). Se buscan productos, se ponen cantidades, precios de mostrador o mayoristas y un descuento, y baja un PDF para mandar. Cobra lo
@@ -724,10 +724,13 @@ producción (de los "gramajes" viejos).
 17. **Ocultar todas las bolsas** (§5.20, subido el 27/11): avisarle a la clienta (+F5). Los 13 productos con bolsas sueltas los arregla
     ella con el ojito (Thiago, 27/11): no se escribe en producción.
 
-18. **La tienda con otra cara** (§5.21, 09/12, sin subir): que Thiago la vea, push con su OK, avisarle a la clienta (+F5). Promociones
+18. **La tienda con otra cara** (§5.21, subida el 11/12): avisarle a la clienta (+F5). Promociones
     hoy sale vacía (ningún producto con % de oferta). El 6924 está solo en el mapa: si se confirma, ofrecer ponerlo en el resto.
 
-19. **El presupuesto en PDF** (§5.22, 11/12, sin subir): va con lo del 09/12 cuando Thiago avise; avisarle a la clienta (+F5).
+19. **El presupuesto en PDF** (§5.22, subido el 11/12): avisarle a la clienta (+F5).
+
+20. **El teléfono viejo en la Factura** (visto el 11/12): `config/factura` dice 351 687 2770 y el comercio usa 351 7534851. Lo cambia la
+    clienta en Factura; tocarlo desde acá es un dato de producción, solo con OK. Y "La Herbolaria Artemisa" está visible sin precio.
 
 ### 7.2 Pendientes anotados en `PENDIENTE.md` §M (del 25/09)
 

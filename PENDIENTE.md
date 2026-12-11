@@ -109,7 +109,21 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
-### Hecho el 11/12 (SIN SUBIR, commits locales `19c3be2` y `4e7439a`)
+### Subido a producción el 11/12/2026 (push `56301b3..8de73d1`, verificado)
+
+- Thiago: "genial, pushea todo a produccion". Sube BN (la tienda con otra cara, con el verde más claro) y BO (el presupuesto en Productos), con
+  sus docs y las del 27/11 y 09/12: 10 commits. Tienda y panel; sin reglas, funciones ni datos.
+- Antes: remoto sin cambios, build sin diferencias, check bien, suite 5265 con 0 fallas. La tienda se miró en el sandbox con el
+  `config/siteContent` de producción (copiado al emulador). **Apareció ahí**: `config/factura` tiene el teléfono viejo (351 687 2770, de
+  agosto) y el comercio usa 351 7534851 (Editor Web, 23/11). El presupuesto iba a salir con el viejo: ahora usa el de la tienda
+  (`8de73d1`). La **Factura sigue con el viejo**: lo corrige la clienta en Factura (es un dato, no se tocó). Sandbox cerrado con puertos verificados.
+- Verificado: Vercel = repo (12 archivos por huella; los .md dan 404); la tienda carga 661 productos sin errores, 51 novedades, 0
+  promociones, el mapa con el pin en el 6924 y el teléfono bueno; la pantalla de ingreso del panel sin errores y sin iniciar sesión, con
+  "Presupuesto" en Productos y no en las ventas.
+- Visto de paso: "La Herbolaria Artemisa" está visible sin precio ($0; en la tienda no se puede comprar). Que la clienta lo cargue.
+- Falta: avisarle a la clienta (+F5).
+
+### Hecho el 11/12 (subido el 11/12, commits `19c3be2` y `4e7439a`)
 
 - **Presupuesto en PDF, en Productos** (pedido de Thiago): botón "Presupuesto" al lado de "Exportar PDF M". Se buscan productos, se ponen
   cantidades y baja un PDF; no registra nada. Primero se hizo en la venta y pidió pasarlo a Productos: las dos ventas quedaron como
@@ -117,7 +131,7 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
   avisarle a la clienta (+F5).
 - **Descartado** (Thiago, 11/12): subir los productos solos al catálogo de WhatsApp Business. No se hizo nada.
 
-### Hecho el 09/12 (SIN SUBIR, commit local `7cae244`)
+### Hecho el 09/12 (subido el 11/12, commit `7cae244`)
 
 - **La tienda con otra cara** (pedido de Thiago): categorías en una columna a la izquierda y productos más grandes, filtros
   Novedades y Promociones, sin Opiniones, "Encontranos acá" con el mapa (Manuel de Falla 6924), letra a 17 px y la paleta "Bosque y
@@ -4016,7 +4030,7 @@ ocultar con "Ocultar todas"), o yo marco ocultas las 28 bolsas en producción, s
 
 ---
 
-### BN) La tienda: categorías al costado, Novedades y Promociones, el mapa, la letra y la paleta · HECHO el 09/12/2026, SIN SUBIR (`7cae244`)
+### BN) La tienda: categorías al costado, Novedades y Promociones, el mapa, la letra y la paleta · HECHO el 09/12/2026, SUBIDO el 11/12 (`7cae244`)
 
 **Lo pedido** (Thiago, 09/12, con captura de la tienda): letra más grande en todo salvo el título del inicio; las categorías en una
 columna a la izquierda y las tarjetas más grandes; cambiar el gris de textos y títulos por una paleta más elegante; dos filtros
@@ -4073,7 +4087,7 @@ del sitio (footer, retiro, ticket).
 
 ---
 
-### BO) Presupuesto en PDF, en Productos · HECHO el 11/12/2026, SIN SUBIR (`19c3be2`, `4e7439a`)
+### BO) Presupuesto en PDF, en Productos · HECHO y SUBIDO el 11/12/2026 (`19c3be2`, `4e7439a`, `8de73d1`)
 
 **Lo pedido** (Thiago, 11/12): poder hacer un presupuesto de varios productos. Eligió la versión simple: un PDF, sin guardar nada (la completa,
 con presupuestos guardados que se pasan a venta, necesita una colección con sus reglas; queda para si la usan). Se hizo primero como un
@@ -4090,7 +4104,8 @@ botón en las dos ventas; le gustó y pidió **sacarlo de ventas y ponerlo en Pr
   granel con bolsas al precio de la que toca por los gramos (`escalaPara`). El precio sale de la ficha cada vez. La prueba lo compara
   contra `addVentaItem`, `addVentaMayItem`, `aplicarGranelVenta`, `calcularTotalesVenta` y `calcVentaMayTotales`. Una diferencia
   posible de $1: si al vender el granel sale de dos bolsas, la venta redondea cada una por separado (ver §M).
-- **El PDF**: logo, fecha, hasta cuándo vale, los datos del negocio (los de Factura, `facturaConfig`), nombre público (en la mayorista el
+- **El PDF**: logo, fecha, hasta cuándo vale, los datos del negocio (los de Factura, `facturaConfig`, salvo el teléfono, que es el de la
+  tienda: `config/siteContent`; si no se puede leer, va sin teléfono), nombre público (en la mayorista el
   interno, como en las listas de precios) con su tamaño, la oferta ("15% de descuento (antes $5.130)"), el descuento, el total y "No válido
   como factura". Nunca el costo.
 - **Avisos en la ventana, que no salen en el PDF**: algo en $0, sin precio mayorista (va al de mostrador), una vianda en la mayorista, o sin
