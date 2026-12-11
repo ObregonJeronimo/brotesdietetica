@@ -349,15 +349,27 @@ function _preLogo() {
   });
 }
 
-/* Los datos del negocio: los de la factura (Editor), que los cambia el comercio, y si
-   falta alguno, los de config-negocio.js. */
-function _preNegocio() {
+/* El teléfono que muestra la tienda: el del Editor Web, que es el que el comercio mantiene al
+   día. El de la Factura quedó con el número viejo (visto el 11/12/2026: 351 687 2770 contra
+   351 7534851), y este papel va a un cliente que va a llamar. Si no se puede leer, '' : el PDF
+   sale sin teléfono, que es mejor que con uno equivocado. Es la única lectura del módulo. */
+async function _preTelefono() {
+  try {
+    const snap = await Promise.race([db.collection('config').doc('siteContent').get(),
+      new Promise((_, no) => setTimeout(() => no(new Error('tarda')), 5000))]);
+    return String((snap.exists && snap.data().telefonoDisplay) || '').trim() || null;
+  } catch (e) { return ''; }
+}
+
+/* Los datos del negocio: el teléfono de la tienda, y lo demás de la Factura, que lo cambia el
+   comercio; si falta algo, lo de config-negocio.js. */
+function _preNegocio(tel) {
   const f = typeof facturaConfig !== 'undefined' && facturaConfig ? facturaConfig : {};
   const n = typeof NEGOCIO !== 'undefined' && NEGOCIO ? NEGOCIO : {};
   return {
     nombre: f.nombre || n.nombre || 'Brotes Dietética',
     direccion: f.direccion || n.direccionCompleta || '',
-    telefono: f.telefono || n.telefonoDisplay || '',
+    telefono: tel == null ? (f.telefono || n.telefonoDisplay || '') : tel,
     email: f.email || n.email || '',
     instagram: f.instagram || (n.instagram ? '@' + n.instagram : ''),
   };
@@ -378,7 +390,7 @@ async function presupuestoBajar() {
   const btn = document.getElementById('preBajar');
   if (btn) btn.disabled = true;
   try {
-    const pdf = presupuestoPDF(datos, _preNegocio(), await _preLogo());
+    const pdf = presupuestoPDF(datos, _preNegocio(await _preTelefono()), await _preLogo());
     pdf.save(presupuestoArchivo(datos));
     _pre.bajado = true;
     showAdminToast('Presupuesto bajado', 'success');

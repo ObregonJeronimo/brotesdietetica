@@ -63,7 +63,11 @@ function panel(o) {
     allProducts: PRODS, nodos, avisos, escrito, focos, confirma: true,
     document: { getElementById: id => nodos[id] || null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({}) },
     localStorage: { getItem: k => (k in guardado ? guardado[k] : null), setItem: (k, v) => { guardado[k] = v; } }, guardado,
-    showAdminToast: (m, c) => avisos.push([m, c]), logAction: tocaBase, db: { collection: tocaBase, batch: tocaBase, runTransaction: tocaBase },
+    showAdminToast: (m, c) => avisos.push([m, c]), logAction: tocaBase, batch: tocaBase, facturaConfig: { nombre: 'BROTES DIETETICA', direccion: 'Manuel de Falla, X5021 Córdoba', telefono: '351 687 2770' },
+    web: { telefonoDisplay: '+54 9 351 7534851' },
+    /* Solo se puede leer config/siteContent: cualquier otra cosa, o escribir, revienta. */
+    db: { batch: tocaBase, runTransaction: tocaBase, collection: c => ({ add: tocaBase, get: tocaBase, doc: i => ({ set: tocaBase, update: tocaBase, delete: tocaBase,
+      get: async () => { if (c !== 'config' || i !== 'siteContent') tocaBase(); if (ctx.web === 'cae') throw new Error('sin red'); return { exists: !!ctx.web, data: () => ctx.web }; } }) }) },
     pedirConfirmacion: async () => ctx.confirma, esVianda: p => p.lista === 'coc',
     NEGOCIO: { nombre: 'Brotes Dietética', direccionCompleta: 'Manuel de Falla, X5021 Córdoba', telefonoDisplay: '351', email: 'a@b', instagram: 'brotes' },
     setTimeout, clearTimeout };
@@ -215,6 +219,11 @@ const textos = p => p.escrito.map(x => x.s);
   p.presupuestoPrecios(true); p.escrito.length = 0; await p.presupuestoBajar();
   t('  y en la mayorista sí', textos(p).includes('Precios mayoristas'));
 
+  const conWeb = async w => { const q = panel([['ace', 1]]); q.web = w; await q.presupuestoBajar(); return textos(q).find(s => /^Manuel de Falla.*·/.test(s)); };
+  t('el teléfono es el de la tienda, no el viejo de la Factura', /351 7534851/.test(await conWeb({ telefonoDisplay: '+54 9 351 7534851' })) && !/687/.test(await conWeb({ telefonoDisplay: '+54 9 351 7534851' })));
+  t('  si no se puede leer, va sin teléfono (no con uno equivocado)', !/351 /.test(await conWeb('cae')), await conWeb('cae'));
+  t('  si la tienda no tiene uno propio, el de la Factura', /351 687 2770/.test(await conWeb(null)) && /351 687 2770/.test(await conWeb({})));
+
   console.log('\n-- cerrar y volver --');
   p = panel([['ace', 2]]); p.presupuestoCambio('cliente', 'Ana "la de enfrente"');
   p.cerrarPresupuesto(); p.abrirPresupuesto();
@@ -246,7 +255,7 @@ const textos = p => p.escrito.map(x => x.s);
   t('  y en ningún otro lado: salió de las dos ventas', (HTML.match(/abrirPresupuesto\(/g) || []).length === 1);
   t('el módulo no mira la venta abierta', !/ventaItems|ventaMayItems|calcularTotalesVenta\(|_pedidoCuponVenta/.test(PRE));
   t('se carga después del reporte de costos (usa sus campos)', HTML.indexOf('<script src="admin-presupuesto.js">') > HTML.indexOf('<script src="admin-reporte-costos.js">'));
-  t('el módulo no escribe en la base', !/\bdb\.|logAction|firebase/.test(PRE));
+  t('el módulo no escribe en la base: solo lee config/siteContent', (PRE.match(/\bdb\./g) || []).length === 1 && !/logAction|firebase\.|\.set\(|\.add\(\{|\.update\(|runTransaction|batch\(/.test(PRE));
 
   console.log('\n' + ok + ' pasaron, ' + fail + ' fallaron');
   process.exit(fail ? 1 : 0);
