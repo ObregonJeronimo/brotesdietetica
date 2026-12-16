@@ -92,6 +92,9 @@ function _diaDe(f) {
 
 async function loadStats() {
   if (!_statsMes) _statsMes = _mesActual();
+  const lbl = document.getElementById('statsMesLabel');
+  if (lbl) lbl.textContent = _mesLabel(_statsMes);
+  if (typeof Personal !== 'undefined') Personal.estadisticas(_statsMes);
   const cont = document.getElementById('statsBody');
   if (cont) cont.innerHTML = '<p style="color:var(--text-dim);font-size:0.88rem;padding:1rem 0">Cargando...</p>';
   try {
@@ -285,8 +288,6 @@ async function renderStats() {
   const cont = document.getElementById('statsBody');
   if (!cont || !_statsDatos) return;
   const t = totalesMes(_statsDatos);
-  const lbl = document.getElementById('statsMesLabel');
-  if (lbl) lbl.textContent = _mesLabel(_statsMes);
   const btnSig = document.getElementById('statsMesSig');
   if (btnSig) btnSig.disabled = _statsMes >= _mesActual();
 

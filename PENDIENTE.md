@@ -109,6 +109,16 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### Proveedores, perfiles y sueldos · 16/12/2026 · SOLO LOCAL
+
+- **BP y BQ** de §1-bis. Panel y reglas locales de Firestore. Thiago autorizó editar y probar en demo-brotes.
+  Producción sigue en 8de73d1. Sin push, deploy, migración ni permisos creados en la base real.
+- Pasaron 5.306 pruebas en 109 suites, 104 de reglas en el emulador, la sintaxis y el chequeo del panel.
+  Recorrido en sandbox con la cuenta emulada de Thiago, sin envíos, escritorio y celular. Se cerró todo.
+- Al publicar con autorización, coordinar con el local. Revisar el diff contra las reglas vigentes, publicar
+  primero las reglas, después el panel y recargar todas las pestañas antes de crear el primer perfil.
+  El panel nuevo necesita poder leer el directorio y el viejo no sabe pedir el nombre.
+
 ### Reglas para Codex · 16/12/2026 (local)
 
 - Thiago pidió que Codex retome el contexto y respete las reglas de trabajo de Claude en cada conversación.
@@ -4126,6 +4136,48 @@ $53.403, con los avisos. La base del emulador igual antes y después. Escape y v
 sin números cortados. Buscar con 1.768 productos: 46 ms con una letra, unos 10 con dos.
 
 **Al subir** (solo panel): avisarle a la clienta (+F5).
+
+---
+
+### BP) Informes de cada proveedor · HECHO EN LOCAL el 16/12/2026
+
+- **Exportar** conserva los datos internos, subtotales de los renglones, compras, deuda y la opción de incluir
+  productos sin ventas. Ahora salen todos los vendidos, con sus presentaciones y bolsas. La separación de los
+  primeros diez y el resto sigue en pantalla. La ficha se adapta al ancho disponible.
+- **Exportar solo ventas** arma otro PDF o Excel, con resumen por producto y detalle por fecha, tipo, número de
+  venta, producto, gramos o unidades e importe neto. Usa el total menos envío, prorrateado en centavos por
+  subtotal entre todos los renglones, incluso los de otros proveedores. No lleva clientes, otros productos,
+  compras, costos, ganancias, caja, stock ni deuda. Los PDF admiten nombres largos y repiten encabezados.
+- La asignación usa la lista actual del catálogo. Si se borró el producto queda sin proveedor. No se reconstruye
+  un proveedor anterior. Si falla una lectura de ventas o no cierran los datos se avisa antes de compartir.
+- El período incluía un día de más y las compras empezaban a la hora de consulta. Ahora todo el informe usa el
+  mismo intervalo de 30, 90 o 180 días, contando hoy y hasta antes de la próxima medianoche.
+- Sandbox con Pruebas Andinas, 12 productos, granel de 500 g, ventas minoristas, mayoristas y un ticket compartido.
+  De $20.000 en productos, con $3.000 de descuentos y $1.000 de envío se cobran $18.000. Al proveedor que aportó
+  $12.000 se le asignan $10.200. Se leyeron los archivos descargados y se cotejaron los renglones y los totales.
+  Con ventas de $1.000 a las 23:59:59,999 del 16/11 y $2.000 a las 00:00 del 17/11, el Excel de 30 días incluyó
+  solo la segunda y dio $15.200 netos. El PDF de 90 incluyó ambas y dio $19.800 en tres páginas. También se
+  comprobaron los doce productos en el Excel y el PDF internos. Sin datos de otra lista ni del cliente.
+
+### BQ) Perfiles, turnos de ambas cajas y sueldos en Estadísticas · HECHO EN LOCAL el 16/12/2026
+
+- La cuenta Google verificada de Thiago, con acceso al panel, es la única que habilita y revoca encargados.
+  En Configuración se da acceso general al panel a una cuenta de confianza. En Perfiles se da o quita el permiso
+  adicional. Para una baja definitiva quitar primero el permiso de Perfiles. La cuenta de mostrador debe ser otra.
+- El encargado crea, edita y desactiva perfiles. Desde el primero, abrir cualquiera de las cajas exige un nombre.
+  Cada apertura conserva la tarifa vigente por referencia. La selección identifica el turno por declaración.
+  Al cambiar de empleado hay que cerrar y volver a abrir. Un olvido de cierre infla el tiempo al cerrarla.
+- El detalle mensual muestra horas de turnos cerrados y avisa de los pendientes. Se prorratea al mes de Córdoba,
+  se descuenta la superposición de la misma persona y se redondea una vez por persona al centavo. No genera pagos,
+  egresos ni cambios en el resultado de caja. No hay carga retroactiva de turnos anteriores a los perfiles.
+- Sandbox con Ana ($3.600) y Beto ($4.500,50), alta, cambio de tarifa, desactivación, permiso y revocación de
+  una cuenta ficticia. Sin perfil elegido se bloqueó la apertura. Local con $1.000 y Viandas con $0 cerraron
+  sin diferencia. El cambio a $7.200 no afectó las dos abiertas. Juntas dieron 48,196 s a $3.600, o $48,20.
+  De 9 a 13 y de 11 a 15 sumaron 6 horas, $43.200. De 23 a 1 entre noviembre y diciembre entró una hora en cada mes.
+  Total de diciembre $50.448,20 y noviembre $7.200. Se comprobaron ambos meses y el detalle, sin errores de consola.
+- Reglas en demo-brotes con identidades distintas. El mostrador pudo abrir y cerrar sin leer tarifas ni darse
+  permisos. Se rechazaron la suplantación por correo sin verificar, cambios de tarifa histórica, turno y horarios.
+  Puerto 5180, emuladores y procesos verificados libres. Archivos de prueba retirados.
 
 ---
 

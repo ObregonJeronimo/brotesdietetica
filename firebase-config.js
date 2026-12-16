@@ -83,7 +83,8 @@ const db = firebase.firestore();
    de app.js, admin.html y los seis modulos.
    Se deja el aviso a la vista a proposito: taparlo seria esconderle a quien siga
    el proyecto que esta migracion existe y en algun momento hay que hacerla. */
-if (db.enablePersistence) {
+/* El panel consulta tarifas privadas. No dejarlas en la caché compartida en disco al cambiar de cuenta. */
+if (db.enablePersistence && !document.getElementById('dashboard')) {
     db.enablePersistence({ synchronizeTabs: true }).catch(function (e) {
         if (e && e.code !== 'failed-precondition' && e.code !== 'unimplemented') {
             console.warn('Cache local no disponible:', e);

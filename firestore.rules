@@ -233,8 +233,67 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    /* Personal: los administradores de mostrador pueden elegir un nombre, pero
+       no leer importes ni otorgarse acceso. El dueño técnico no hereda este rol. */
+    function googlePersonal() {
+      return isAdmin() && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function titularPersonal() {
+      return googlePersonal() && mailPropio() == 'thiagowendler53@gmail.com';
+    }
+    function encargadoPersonal() {
+      return titularPersonal() || (googlePersonal()
+        && exists(/databases/$(database)/documents/permisosPersonal/$(mailPropio())));
+    }
+    match /permisosPersonal/{mail} {
+      allow get: if titularPersonal() || (googlePersonal() && mail == mailPropio());
+      allow list, delete: if titularPersonal();
+      allow create: if titularPersonal() && mail == mail.lower()
+        && exists(/databases/$(database)/documents/admins/$(mail))
+        && request.resource.data.keys().hasOnly(['desde'])
+        && request.resource.data.desde == request.time;
+    }
+    match /personal/directorio {
+      allow get: if isAdmin();
+      allow create, update: if encargadoPersonal()
+        && request.resource.data.keys().hasOnly(['perfiles'])
+        && request.resource.data.perfiles is map && request.resource.data.perfiles.size() > 0;
+    }
+    /* Cada cambio de valor crea otra versión. Las cajas guardan su referencia,
+       nunca el precio. Ni el encargado puede sobrescribir importes anteriores. */
+    match /tarifasPersonal/{id} {
+      allow get: if encargadoPersonal();
+      allow create: if encargadoPersonal()
+        && request.resource.data.keys().hasOnly(['perfilId', 'centavos'])
+        && request.resource.data.perfilId is string
+        && request.resource.data.centavos is int
+        && request.resource.data.centavos > 0 && request.resource.data.centavos <= 9999999999;
+    }
+    function turnoValido(c) {
+      let p = get(/databases/$(database)/documents/personal/directorio).data.perfiles[c.perfilId];
+      return p.activo == true && c.perfilNombre == p.nombre && c.tarifaId == p.tarifaId
+        && get(/databases/$(database)/documents/tarifasPersonal/$(c.tarifaId)).data.perfilId == c.perfilId;
+    }
+    function aperturaValida() {
+      let c = request.resource.data;
+      return c.estado == 'abierta' && c.abiertoEn == request.time && !('cerradoEn' in c)
+        && (exists(/databases/$(database)/documents/personal/directorio)
+          ? turnoValido(c) : !c.keys().hasAny(['perfilId', 'perfilNombre', 'tarifaId']));
+    }
+    function cambioCajaValido() {
+      let c = request.resource.data;
+      let cambios = c.diff(resource.data).affectedKeys();
+      return !cambios.hasAny(['perfilId', 'perfilNombre', 'tarifaId', 'abiertoEn'])
+        && (!cambios.hasAny(['estado','cerradoEn'])
+            || (resource.data.estado == 'abierta' && c.estado == 'cerrada' && c.cerradoEn == request.time));
+    }
+
     match /cajas/{doc} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin();
+      allow create: if isAdmin() && aperturaValida();
+      allow update: if isAdmin() && cambioCajaValido();
+      allow delete: if isAdmin() && !('perfilId' in resource.data);
     }
     match /cajas/{doc}/movimientos/{mov} {
       allow read, write: if isAdmin();
@@ -243,7 +302,10 @@ service cloud.firestore {
        propia plata. Vive en su propia coleccion para que ninguna consulta de la caja del
        local la encuentre (admin-caja.js, CAJAS). Tambien los DOS match. */
     match /cajasViandas/{doc} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin();
+      allow create: if isAdmin() && aperturaValida();
+      allow update: if isAdmin() && cambioCajaValido();
+      allow delete: if isAdmin() && !('perfilId' in resource.data);
     }
     match /cajasViandas/{doc}/movimientos/{mov} {
       allow read, write: if isAdmin();

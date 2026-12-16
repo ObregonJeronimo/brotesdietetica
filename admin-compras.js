@@ -319,12 +319,10 @@ function _cpCant(it) {
 
 /* ============================ CARGA ============================ */
 
-async function cargarCompras(dias) {
-  const hasta = new Date();
-  const desde = new Date(hasta.getTime() - dias * 86400000);
+async function cargarCompras(dias, { desde, fin } = _provFechas(dias)) {
   try {
     const q = await db.collection('compras')
-      .where('fecha', '>=', desde).where('fecha', '<=', hasta).get();
+      .where('fecha', '>=', desde).where('fecha', '<', fin).get();
     const lista = [];
     q.forEach(d => lista.push(Object.assign({ docId: d.id }, d.data())));
     lista.sort((a, b) => _cpMs(b.fecha) - _cpMs(a.fecha));

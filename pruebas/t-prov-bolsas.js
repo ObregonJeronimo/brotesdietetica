@@ -176,6 +176,8 @@ console.log('\n-- lo vendido --');
     top.length === 10 && w.html.indexOf('El resto de lo vendido (2)') >= 0 && resto.length === 2, top.length + ' / ' + resto.length);
   t('  el Mani RC va primero, en su recuadro', /^\[1 Mani RC /.test(top[0] || ''), top[0]);
   t('  y el resto sigue la numeración', resto[0] === '11 Suelto 10 1 u $990' && resto[1] === '12 Suelto 11 1 u $989', resto.join(' / '));
+  const filas = w.doc(false).bloques[1].filas;
+  t('el informe incluye los 12 puestos y las dos bolsas', filas.length === 14 && filas[13][0] === 12 && filas[13][1] === 'Suelto 11');
   extra.forEach(id => delete VENDIDO[id]);
 }
 
@@ -196,7 +198,7 @@ console.log('\n-- lo vendido --');
 console.log('\n-- la exportación --');
 {
   const w = armar(Object.keys(VENDIDO));
-  const tb = w.doc(false).bloques.find(b => b.titulo === TOP);
+  const tb = w.doc(false).bloques.find(b => b.titulo === 'Todos los productos vendidos');
   const f = tb.filas.map(r => r.join(' ; '));
   t('el top exporta el producto con su puesto y el total, y abajo cada tamaño',
     f[1] === '2 ; Mani RC ; Frutos secos ; 8 kg ; $20.000' &&
@@ -242,7 +244,7 @@ console.log('\n-- sin admin-variantes.js --');
   const w2 = armar(['alm', 'gal'], { sinVariantes: true });
   const q = seccion(w2.html, QUIETOS) || [];
   t('lo que no se vendió, como antes', w2.html.indexOf('prov-grupo') < 0 && q.indexOf('Mani Recubierto de Chocolate 2,1 kg') >= 0, q.join(' / '));
-  const tb = w.doc(false).bloques.find(b => b.titulo === TOP);
+  const tb = w.doc(false).bloques.find(b => b.titulo === 'Todos los productos vendidos');
   t('y la exportación también', tb.filas.length === 7 && tb.filas.every(r => r[0] !== ''));
 }
 

@@ -125,6 +125,19 @@
         .upload-progress{display:none;margin-top:1rem}.progress-bar-wrap{background:var(--bg-input);border-radius:50px;height:8px;overflow:hidden;margin-bottom:0.5rem}.progress-bar-fill{height:100%;background:var(--accent);border-radius:50px;transition:width 0.3s;width:0%}.progress-text{font-size:0.8rem;color:var(--text-dim)}
         .toast-area{position:fixed;bottom:1.5rem;right:1.5rem;z-index:300;display:flex;flex-direction:column;gap:0.5rem}.admin-toast{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:0.85rem 1.25rem;display:flex;align-items:center;gap:0.75rem;animation:slideInToast 0.3s ease;min-width:280px}.admin-toast.success{border-left:3px solid var(--success)}.admin-toast.error{border-left:3px solid var(--danger)}.admin-toast.info{border-left:3px solid var(--accent)}@keyframes slideInToast{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
         .file-input-hidden{display:none}
+        /* Personal y sueldos */
+        .per-grid{display:grid;grid-template-columns:minmax(17rem,1fr) minmax(0,2fr);gap:1rem;align-items:start}
+        .per-card{padding:1.25rem;display:flex;flex-direction:column;gap:.8rem;margin-bottom:1rem;min-width:0;overflow-wrap:anywhere}
+        .per-card h3{font-size:1.05rem}.per-card p{font-size:.86rem;line-height:1.5;color:var(--text-dim)}
+        .per-card label{font-weight:600;font-size:.93rem}.per-card .btn{padding:.52rem .85rem;width:auto;flex:0 1 auto}
+        .per-card [hidden],.form-group[hidden],#provExportExtras[hidden]{display:none}
+        .per-linea,.per-fila{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+        .per-fila,.per-card details{border-top:1px solid var(--border);padding-top:.8rem}
+        .per-fila,.per-card .per-linea{justify-content:space-between}
+        .per-card select{flex:1 1 15rem;min-width:0}
+        .per-card summary{cursor:pointer;line-height:1.6}
+        .per-total{font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--accent-light)}
+        @media(max-width:60rem){.per-grid{grid-template-columns:minmax(0,1fr);gap:0}}
         .section-content{display:none}.section-content.active{display:block}
         .admin-layout{display:flex;min-height:calc(100vh - 57px)}
         .sidebar{width:220px;background:var(--bg-card);border-right:1px solid var(--border);padding:1rem 0;flex-shrink:0;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto}
@@ -190,6 +203,8 @@
            La lista queda pegada arriba mientras se lee el detalle -que puede ser
            de 600 filas- para poder saltar de proveedor sin volver a subir. */
         .prov-split{display:grid;grid-template-columns:340px 1fr;gap:1rem;align-items:start}
+        .prov-lado,#provDetalle,#provDetalle .card{min-width:0}
+        #provDetalle h3{overflow-wrap:anywhere}
         .prov-lado{position:sticky;top:0.5rem;display:flex;flex-direction:column;gap:0.6rem;
                    max-height:calc(100vh - 7rem)}
         .prov-buscar{flex:0 0 auto}
@@ -1512,6 +1527,7 @@ html[data-letra] input[style^="width:120px"]{width:7.5rem!important}
         <div class="sidebar-divider"></div>
         <div class="sidebar-section">
             <div class="sidebar-rotulo">An&aacute;lisis</div>
+            <a class="sidebar-item" id="personalMenu" style="display:none" onclick="switchSection('perfiles')"><i class="bi bi-person-badge"></i><span>Perfiles</span></a>
             <a class="sidebar-item" onclick="switchSection('stats')"><i class="bi bi-graph-up-arrow"></i><span>Estad&iacute;sticas</span></a><a class="sidebar-item" onclick="switchSection('proveedores')"><i class="bi bi-truck"></i><span>Proveedores</span></a>
             <a class="sidebar-item" onclick="switchSection('historial')"><i class="bi bi-clock-history"></i><span>Historial</span></a>
         </div>
@@ -1652,6 +1668,10 @@ html[data-letra] input[style^="width:120px"]{width:7.5rem!important}
 <div><div style="background:var(--bg-card);border-radius:var(--radius);padding:1rem;position:sticky;top:1rem"><h4 style="font-size:0.9rem;color:var(--accent-light);margin-bottom:0.75rem;text-align:center"><i class="bi bi-eye"></i> Preview etiqueta</h4><div id="fcePreview" style="background:#fff;color:#000;padding:15px;border-radius:8px;font-family:Arial,sans-serif;font-size:11px;max-width:340px;margin:0 auto;transform:scale(1.25);transform-origin:top center;margin-bottom:4rem"></div><button class="btn btn-secondary btn-sm" style="width:auto;margin-top:0.75rem;display:block;margin-left:auto;margin-right:auto" onclick="renderFcePreview()"><i class="bi bi-arrow-clockwise"></i> Actualizar preview</button></div></div>
 </div></div>
     <div class="section-content" id="sec-proveedores"><div id="provBody"></div></div>
+    <div class="section-content" id="sec-perfiles">
+      <h2 style="margin-bottom:1rem">Perfiles</h2>
+      <div id="personalBody"></div>
+    </div>
     <div class="section-content" id="sec-stats">
       <div class="toolbar" style="margin-bottom:1.25rem;flex-wrap:wrap">
         <h3 style="font-size:1.05rem;font-weight:700">Estad&iacute;sticas</h3>
@@ -1662,6 +1682,7 @@ html[data-letra] input[style^="width:120px"]{width:7.5rem!important}
           <button class="btn btn-secondary" style="width:auto;margin-left:0.35rem" onclick="statsIrHoy()"><i class="bi bi-calendar-check"></i> Hoy</button>
         </div>
       </div>
+      <div id="personalStats"></div>
       <div id="statsBody"></div>
       <div id="statsComparativa" style="margin-top:1rem"></div>
     </div>
@@ -2446,7 +2467,7 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
         _initAuth();
         function logout(){/* "Salir" a proposito: al volver a la pantalla de ingreso no se dice que se cerro la sesion (05/11/2026). */window._salidaAMano=true;auth.signOut();}
         function toggleSidebarVentas(){const sub=document.getElementById('sidebarVentasSub');const chev=document.getElementById('ventasChevron');if(!sub)return;const open=sub.classList.toggle('open');if(chev)chev.style.transform=open?'rotate(90deg)':'rotate(0deg)';}
-        function switchSection(sec){document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));document.querySelectorAll('.section-content').forEach(s=>s.classList.remove('active'));const el=document.getElementById('sec-'+sec);if(el)el.classList.add('active');document.querySelectorAll('.sidebar-item').forEach(i=>{const oc=i.getAttribute('onclick')||'';if(oc.includes("'"+sec+"'"))i.classList.add('active');});if(sec==='ventas'||sec==='ventasMay'||sec==='ventasViandas'){const sub=document.getElementById('sidebarVentasSub');const chev=document.getElementById('ventasChevron');if(sub&&!sub.classList.contains('open')){sub.classList.add('open');if(chev)chev.style.transform='rotate(90deg)';}}if(sec==='inicio'&&typeof entrarAInicio==='function')entrarAInicio();/* El recuadro de proveedores mide su alto para ofrecer 'Ver todas', y oculto mide cero: desde que se entra por Inicio del dia, se dibujaba con Productos escondido y las pastillas quedaban recortadas sin el boton. Se vuelve a medir al entrar. */if(sec==='products'&&typeof renderListasPanel==='function')renderListasPanel();if(sec==='stock')renderStockList();if(sec==='historial')loadHistorial();if(sec==='ventas'){_buildMesOptions('ventaMesFiltro');loadVentas();}if(sec==='ventasMay'){_buildMesOptions('ventaMayMesFiltro');loadVentasMay();}if(sec==='ventasViandas'&&typeof loadVentasViandas==='function'){_buildMesOptions('ventaVdsMesFiltro');loadVentasViandas();}if(sec==='pedidos'){loadPedidos();}else if(_pedidosUnsubscribe){_pedidosUnsubscribe();_pedidosUnsubscribe=null;}if(sec==='clientes')loadClientes();if(sec==='clientesAuth')loadClientesAuth();if(sec==='editor')loadSiteContent();if(sec==='resenas')loadAdminReviews();if(sec==='cupones')loadCupones();if(sec==='factura')loadFceEditor();if(sec==='insumos')loadInsumos();if(sec==='caja')entrarACaja();if(sec==='cajaViandas')entrarACaja('viandas');if(sec==='config'){loadAdmins();/* Son 9 lecturas y la tarjeta vacia no dice nada. */if(typeof verContadores==='function')verContadores();/* Los dos admins trabajan a la vez y este formulario se llenaba UNA sola vez, al iniciar sesion. El que dejaba la pestana abierta desde la manana entraba a Configuracion, tocaba una sola casilla y al Guardar escribia TODOS los campos con los valores viejos que tenia en pantalla: le revertia al otro el precio de envio recien cambiado (y el atajo, que se guarda con .set del mapa cargado al login). Ahora el formulario se relee de la base cada vez que se entra a la seccion. */loadPedidosCfgEditor();loadAtajos();if(typeof renderTicketCfg==='function')renderTicketCfg();}if(sec==='stats')loadStats();if(sec==='proveedores')loadProveedores();if(sec==='depuracion'&&typeof loadDepuracion==='function')loadDepuracion();document.getElementById('adminSidebar').classList.remove('open');}
+        function switchSection(sec){document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));document.querySelectorAll('.section-content').forEach(s=>s.classList.remove('active'));const el=document.getElementById('sec-'+sec);if(el)el.classList.add('active');document.querySelectorAll('.sidebar-item').forEach(i=>{const oc=i.getAttribute('onclick')||'';if(oc.includes("'"+sec+"'"))i.classList.add('active');});if(sec==='ventas'||sec==='ventasMay'||sec==='ventasViandas'){const sub=document.getElementById('sidebarVentasSub');const chev=document.getElementById('ventasChevron');if(sub&&!sub.classList.contains('open')){sub.classList.add('open');if(chev)chev.style.transform='rotate(90deg)';}}if(sec==='inicio'&&typeof entrarAInicio==='function')entrarAInicio();/* El recuadro de proveedores mide su alto para ofrecer 'Ver todas', y oculto mide cero: desde que se entra por Inicio del dia, se dibujaba con Productos escondido y las pastillas quedaban recortadas sin el boton. Se vuelve a medir al entrar. */if(sec==='products'&&typeof renderListasPanel==='function')renderListasPanel();if(sec==='stock')renderStockList();if(sec==='historial')loadHistorial();if(sec==='ventas'){_buildMesOptions('ventaMesFiltro');loadVentas();}if(sec==='ventasMay'){_buildMesOptions('ventaMayMesFiltro');loadVentasMay();}if(sec==='ventasViandas'&&typeof loadVentasViandas==='function'){_buildMesOptions('ventaVdsMesFiltro');loadVentasViandas();}if(sec==='pedidos'){loadPedidos();}else if(_pedidosUnsubscribe){_pedidosUnsubscribe();_pedidosUnsubscribe=null;}if(sec==='clientes')loadClientes();if(sec==='clientesAuth')loadClientesAuth();if(sec==='editor')loadSiteContent();if(sec==='resenas')loadAdminReviews();if(sec==='cupones')loadCupones();if(sec==='factura')loadFceEditor();if(sec==='insumos')loadInsumos();if(sec==='caja')entrarACaja();if(sec==='cajaViandas')entrarACaja('viandas');if(sec==='config'){loadAdmins();/* Son 9 lecturas y la tarjeta vacia no dice nada. */if(typeof verContadores==='function')verContadores();/* Los dos admins trabajan a la vez y este formulario se llenaba UNA sola vez, al iniciar sesion. El que dejaba la pestana abierta desde la manana entraba a Configuracion, tocaba una sola casilla y al Guardar escribia TODOS los campos con los valores viejos que tenia en pantalla: le revertia al otro el precio de envio recien cambiado (y el atajo, que se guarda con .set del mapa cargado al login). Ahora el formulario se relee de la base cada vez que se entra a la seccion. */loadPedidosCfgEditor();loadAtajos();if(typeof renderTicketCfg==='function')renderTicketCfg();}if(typeof Personal!=='undefined'){Personal.salir(sec);if(sec==='perfiles')Personal.cargar();}if(sec==='stats')loadStats();if(sec==='proveedores')loadProveedores();if(sec==='depuracion'&&typeof loadDepuracion==='function')loadDepuracion();document.getElementById('adminSidebar').classList.remove('open');}
         /* Visor de imagen. Se abre desde la miniatura de la tabla y no deja tocar nada
            de atras hasta cerrarlo: el fondo tapa la pantalla completa, asi que un click
            afuera cae en el propio fondo y cierra, en vez de apretar el boton que estaba
@@ -9368,6 +9389,7 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
 <script src="admin-stock.js"></script>
 <script src="admin-inicio.js"></script>
     <script src="admin-admins.js"></script>
+    <script src="admin-perfiles.js"></script>
 
     <div class="visor" id="visorImagen" onclick="if(event.target===this)cerrarImagen()">
       <div class="visor-caja" role="dialog" aria-modal="true" aria-label="Imagen del producto">
@@ -9401,6 +9423,11 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
     <div class="modal-overlay" id="abrirCajaModal"><div class="modal-box" style="max-width:460px;width:96vw">
       <div class="modal-header"><h3><i class="bi bi-unlock"></i> Abrir caja</h3><button class="modal-close" onclick="closeAbrirCajaModal()">&times;</button></div>
       <div class="modal-body">
+        <div class="form-group" id="cajaPersona" hidden>
+          <label for="cajaPerfil">¿Quién está abriendo caja?</label>
+          <select id="cajaPerfil" class="form-input"></select>
+          <small style="color:var(--text-dim)">El turno empieza al abrir y termina al cerrar esta caja.</small>
+        </div>
         <div class="form-group">
           <label>Fondo inicial (efectivo con el que arranca)</label>
           <input type="text" inputmode="numeric" class="form-input" id="cajaMontoInicial" placeholder="20000" oninput="limpiarMonto(this)">
@@ -9459,13 +9486,12 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
          que se conto aquel dia aunque despues se edite una venta. -->
     <div class="modal-overlay" id="provExportModal"><div class="modal-box" style="max-width:480px;width:96vw">
       <div class="modal-header">
-        <h3><i class="bi bi-download"></i> Exportar proveedor</h3>
+        <h3><i class="bi bi-download"></i> <span id="provExportTitulo">Exportar proveedor</span></h3>
         <button class="modal-close" onclick="closeProvExportModal()">&times;</button>
       </div>
       <div class="modal-body">
         <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:0.9rem;line-height:1.5">
-          Se va a exportar <b id="provExportQue" style="color:var(--text)"></b>: lo facturado, las ventas,
-          el estado del cat&aacute;logo y los 10 productos m&aacute;s vendidos.</p>
+          <b id="provExportQue" style="color:var(--text)"></b><br><span id="provExportInfo"></span></p>
         <div class="form-group">
           <label class="form-label">&iquest;En qu&eacute; formato?</label>
           <select class="form-input" id="provExportFormato">
@@ -9473,6 +9499,7 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
             <option value="excel">Excel - para seguir trabajando los n&uacute;meros</option>
           </select>
         </div>
+        <div id="provExportExtras">
         <label class="stock-masivo-lbl" style="margin-top:0.4rem">
           <input type="checkbox" id="provExportNoVendidos">
           <span>&iquest;Exportar productos que no fueron vendidos?</span>
@@ -9480,6 +9507,7 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
         <p style="font-size:0.78rem;color:var(--text-dim);margin-top:0.35rem;line-height:1.45;padding-left:1.7rem">
           Agrega la lista completa de los que est&aacute;n en el cat&aacute;logo y no sali&oacute; ninguno en el per&iacute;odo.
           En un proveedor grande son muchas p&aacute;ginas.</p>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeProvExportModal()">Cancelar</button>
@@ -9854,6 +9882,11 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
     <div class="modal-overlay" id="vAbrirCajaModal"><div class="modal-box" style="max-width:460px;width:96vw">
       <div class="modal-header"><h3><i class="bi bi-unlock"></i> Abrir caja de viandas</h3><button class="modal-close" onclick="closeAbrirCajaModal('viandas')">&times;</button></div>
       <div class="modal-body">
+        <div class="form-group" id="vCajaPersona" hidden>
+          <label for="vCajaPerfil">¿Quién está abriendo caja?</label>
+          <select id="vCajaPerfil" class="form-input"></select>
+          <small style="color:var(--text-dim)">El turno empieza al abrir y termina al cerrar esta caja.</small>
+        </div>
         <div class="form-group">
           <label>Fondo inicial (efectivo con el que arranca la caja de viandas)</label>
           <input type="text" inputmode="numeric" class="form-input" id="vCajaMontoInicial" placeholder="0" oninput="limpiarMonto(this)">

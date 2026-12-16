@@ -458,7 +458,7 @@ revisarEstiloEnLinea(html, problemas);
    contra el CSS de admin.html. Se pasa SOLO el modulo como texto que usa, para no
    volver a reportar lo que ya se reporto arriba. */
 ['admin-caja.js', 'admin-alertas.js', 'admin-dialogo.js', 'admin-stats.js',
- 'admin-lector.js', 'admin-admins.js', 'admin-pagination.js', 'admin-atajos.js', 'admin-depuracion.js', 'admin-selector.js', 'admin-costos.js', 'admin-variantes.js', 'admin-escalas.js', 'admin-stock.js', 'admin-inicio.js', 'admin-listas-pedido.js', 'admin-clientes.js', 'admin-viandas.js', 'admin-reporte-costos.js', 'admin-letra.js', 'admin-colores.js', 'admin-lista-precios.js', 'admin-precio-ficha.js', 'admin-presupuesto.js']
+ 'admin-lector.js', 'admin-admins.js', 'admin-perfiles.js', 'admin-pagination.js', 'admin-atajos.js', 'admin-depuracion.js', 'admin-selector.js', 'admin-costos.js', 'admin-variantes.js', 'admin-escalas.js', 'admin-stock.js', 'admin-inicio.js', 'admin-listas-pedido.js', 'admin-clientes.js', 'admin-viandas.js', 'admin-reporte-costos.js', 'admin-letra.js', 'admin-colores.js', 'admin-lista-precios.js', 'admin-precio-ficha.js', 'admin-presupuesto.js']
   .forEach((f) => {
     const ruta = path.join(__dirname, f);
     if (!fs.existsSync(ruta)) return;
@@ -845,7 +845,7 @@ CODIGO.forEach(([, t]) => {
 const GLOBALES = new Set([...NO_ES_FUNCION,
   'async', 'Event', 'CustomEvent', 'jsPDF', 'XLSX', 'html2canvas', 'bootstrap',
   'firebase', 'db', 'auth', 'storage', 'Promise', 'Set', 'Map', 'WeakMap',
-  'Error', 'RegExp', 'Symbol', 'Intl', 'Blob', 'File', 'FileReader', 'FormData',
+  'Error', 'RegExp', 'Symbol', 'Intl', 'BigInt', 'Option', 'Blob', 'File', 'FileReader', 'FormData',
   'URL', 'URLSearchParams', 'Image', 'fetch', 'atob', 'btoa', 'isFinite',
   'setInterval', 'clearInterval', 'requestAnimationFrame', 'structuredClone', 'MutationObserver',
   'localStorage', 'sessionStorage', 'AbortController', 'TextEncoder', 'encodeURI',

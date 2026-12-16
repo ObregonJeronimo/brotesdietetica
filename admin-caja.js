@@ -438,6 +438,7 @@ function renderCaja(k) {
           '<h3 style="font-size:1rem;font-weight:700;flex:1">' + C.nombre + ' #' + String(cajaActual.numero || 0).padStart(4, '0') + ' abierta</h3>' +
         '</div>' +
         '<p style="font-size:0.78rem;color:var(--text-dim);margin-bottom:0.6rem">' +
+          (cajaActual.perfilNombre ? '<strong>Turno de ' + esc(cajaActual.perfilNombre) + '</strong> · ' + _hora(cajaActual.abiertoEn) + '<br>' : '') +
           'Abierta por ' + esc(cajaActual.abiertoPor || '-') +
           (cajaActual.fecha ? ' - abierta el ' + esc(_cajaFecha(cajaActual.fecha)) : '') + '</p>' +
         /* Aviso de caja vieja. Cuando se olvidan de cerrarla, getCajaAbiertaIdLive solo mira
@@ -989,6 +990,7 @@ function renderCajaDetalle(d) {
       '<div class="card" style="padding:1rem">' +
         '<h4 style="font-size:0.9rem;font-weight:700;margin-bottom:0.5rem">Apertura</h4>' +
         fila('Fondo inicial', _pesos(c.montoInicial)) +
+        (c.perfilNombre ? fila('Perfil', esc(c.perfilNombre)) : '') +
         fila('Abrió', esc(c.abiertoPor || '-')) +
         fila('Hora', _fechaHora(c.abiertoEn) || '-') +
         (c.notaApertura ? '<div style="font-size:0.8rem;color:var(--text-dim);margin-top:0.4rem">' + esc(c.notaApertura) + '</div>' : '') +
@@ -1048,6 +1050,8 @@ async function openAbrirCajaModal(k) {
       if (!q.empty) { const u = q.docs[0].data(); if (u.dejaEnCaja != null) sugerido = u.dejaEnCaja; }
     }
   } catch (e) { /* si falla, queda el sugerido de config */ }
+  try { await Personal.preparar(C); }
+  catch (e) { showAdminToast('No se pudo cargar la lista de perfiles. Volvé a intentar.', 'error'); return; }
   _cel(C, 'cajaMontoInicial').value = sugerido;
   _cel(C, 'cajaNotaApertura').value = '';
   _cel(C, 'abrirCajaModal').classList.add('show');
@@ -1069,26 +1073,34 @@ async function abrirCaja(k) {
       showAdminToast(C.k === 'viandas' ? 'Ya hay una caja de viandas abierta. Actualizá la pantalla.' : 'Ya hay una caja abierta. Actualizá la pantalla.', 'error');
       btn.disabled = false; await loadCaja(k); closeAbrirCajaModal(k); return;
     }
-    let numero = 1;
+    // La caja, el perfil, el contador y el puntero se confirman juntos. Dos
+    // pestañas que leyeron "libre" no pueden registrar turnos duplicados.
     const cnt = db.collection('config').doc(C.countDoc);
-    numero = await db.runTransaction(async t => {
+    const estado = db.collection('config').doc(C.estadoDoc);
+    const ref = db.collection(C.col).doc();
+    const numero = await db.runTransaction(async t => {
+      const puntero = await t.get(estado);
+      const id = puntero.exists && puntero.data().cajaAbiertaId;
+      if (id) {
+        const abierta = await t.get(db.collection(C.col).doc(id));
+        if (abierta.exists && abierta.data().estado === 'abierta') throw Error('Ya hay una caja abierta.');
+      }
       const s = await t.get(cnt);
       const n = (s.exists ? (parseInt(s.data().count) || 0) : 0) + 1;
+      const datos = await Personal.turno(t, C);
+      const doc = {
+        numero: n, estado: 'abierta', ...datos,
+        fecha: (typeof hoyAR === 'function') ? hoyAR() : new Date().toISOString().slice(0, 10),
+        montoInicial: monto,
+        abiertoPor: (auth.currentUser && auth.currentUser.email) || '-',
+        abiertoEn: firebase.firestore.FieldValue.serverTimestamp(),
+        notaApertura: _cel(C, 'cajaNotaApertura').value.trim() || null,
+        editadaPostCierre: false
+      };
       t.set(cnt, { count: n });
+      t.set(ref, doc);
+      t.set(estado, { cajaAbiertaId: ref.id, numero: n, fecha: doc.fecha, abiertoPor: doc.abiertoPor });
       return n;
-    });
-    const doc = {
-      numero: numero, estado: 'abierta',
-      fecha: (typeof hoyAR === 'function') ? hoyAR() : new Date().toISOString().slice(0, 10),
-      montoInicial: monto,
-      abiertoPor: (auth.currentUser && auth.currentUser.email) || '-',
-      abiertoEn: firebase.firestore.FieldValue.serverTimestamp(),
-      notaApertura: _cel(C, 'cajaNotaApertura').value.trim() || null,
-      editadaPostCierre: false
-    };
-    const ref = await db.collection(C.col).add(doc);
-    await db.collection('config').doc(C.estadoDoc).set({
-      cajaAbiertaId: ref.id, numero: numero, fecha: doc.fecha, abiertoPor: doc.abiertoPor
     });
     C.recienCerrada = null;
     if (typeof logAction === 'function') logAction('abrir', C.nombre + ' #' + numero + ' abierta', 'Fondo inicial ' + _pesos(monto));
@@ -1564,8 +1576,8 @@ async function confirmarCierre(k) {
       retiroFinal: retiro, dejaEnCaja: contado - retiro,
       observaciones: _cel(C, 'cajaObs').value.trim() || null
       });
+      tx.set(db.collection('config').doc(C.estadoDoc), { cajaAbiertaId: null });
     });
-    await db.collection('config').doc(C.estadoDoc).set({ cajaAbiertaId: null });
 
     /* La pantalla se apaga ACA, sin volver a preguntar. Antes esto dependia de
        que loadCaja() releyera la base y se enterara sola, y la relectura podia

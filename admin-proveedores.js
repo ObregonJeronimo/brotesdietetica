@@ -32,7 +32,7 @@ const PROV_PERIODOS = [
 /* 90 días por defecto: con 30 se decide mal a principio de mes, cuando todavía
    casi no hay ventas cargadas, y 180 es mucha lectura para lo que agrega. */
 let _provDias = 90;
-let _provDatos = null;       /* { desde, hasta, dias, porLista } */
+let _provDatos = null;       /* { desde, hasta, dias, porLista, ventasNetas } */
 let _provAbierto = null;     /* id de la lista abierta */
 let _provFiltro = '';        /* lo escrito en el buscador de la lista */
 
@@ -46,7 +46,7 @@ function _provCant(p) {
   const g = Number(p.gramos || 0);
   if (g) partes.push(g < 1000
     ? g.toLocaleString('es-AR') + ' g'
-    : (g / 1000).toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' kg');
+    : (g / 1000).toLocaleString('es-AR', { maximumFractionDigits: 3 }) + ' kg');
   if (p.unidades) partes.push(Number(p.unidades).toLocaleString('es-AR') + ' u');
   return partes.join(' + ') || '-';
 }
@@ -60,19 +60,23 @@ function _provFecha(d) {
 
 /* Las ventas del período, de las dos colecciones. Se pide una vez por período y
    queda en memoria: cambiar de proveedor no vuelve a consultar. */
-async function _provCargarVentas(dias) {
-  const hasta = new Date();
-  const desde = new Date(hasta.getTime() - dias * 86400000);
+function _provFechas(dias, hasta = new Date()) {
+  // Hoy es uno de los días del período. Ventas y compras usan el mismo intervalo.
+  const dia = n => new Date(hasta.getFullYear(), hasta.getMonth(), hasta.getDate() + n);
+  return { desde: dia(1 - dias), hasta, fin: dia(1) };
+}
+
+async function _provCargarVentas(dias, { desde, hasta, fin } = _provFechas(dias)) {
   const dDesde = _provFecha(desde), dHasta = _provFecha(hasta);
   const pedir = async (col, tipo) => {
     try {
       const q = await db.collection(col)
-        .where('fecha', '>=', new Date(dDesde + 'T00:00:00'))
-        .where('fecha', '<=', new Date(dHasta + 'T23:59:59')).get();
+        .where('fecha', '>=', desde)
+        .where('fecha', '<', fin).get({ source: 'server' });
       const out = [];
       q.forEach(d => out.push(Object.assign({ docId: d.id, _tipo: tipo }, d.data())));
       return out;
-    } catch (e) { console.warn('proveedores/' + col + ':', e); return []; }
+    } catch (e) { console.warn('proveedores/' + col + ':', e); throw Error('Faltan ventas. Volvé a cargar Proveedores.'); }
   };
   const [min, may] = await Promise.all([
     pedir('ventas', 'minorista'), pedir('ventasMayoristas', 'mayorista'),
@@ -129,21 +133,25 @@ async function loadProveedores() {
      vuelo y pintaba la que terminaba última, que no es la que se pidió última. */
   const req = (window._provReq = (window._provReq || 0) + 1);
   const dias = _provDias;
+  const fechas = _provFechas(dias);
   try {
     const [bruto] = await Promise.all([
-      _provCargarVentas(dias),
+      _provCargarVentas(dias, fechas),
       /* Las compras las trae admin-compras.js. Si ese modulo no cargo, la
          pantalla sigue funcionando sin la mitad de gasto en vez de romperse. */
-      (typeof cargarCompras === 'function') ? cargarCompras(dias) : Promise.resolve(null),
+      (typeof cargarCompras === 'function') ? cargarCompras(dias, fechas) : Promise.resolve(null),
       /* Las deudas tienen su propia consulta y NO dependen del período: una compra
          impaga de hace ocho meses se sigue debiendo. */
       (typeof cargarDeudas === 'function') ? cargarDeudas(true) : Promise.resolve(null),
     ]);
     if (req !== window._provReq) return;
     _provDatos = Object.assign({}, bruto, { porLista: _provAgrupar(bruto) });
+    _provDatos.ventasNetas = _provVentasNetas(bruto.ventas, allProducts);
     delete _provDatos.ventas;   /* ya está resumido: no se guardan cientos de docs */
     renderProveedores();
   } catch (e) {
+    if (req !== window._provReq) return;
+    _provDatos = null;
     cont.innerHTML = '<p style="color:var(--danger);font-size:0.88rem">No se pudo cargar: ' + esc(e.message) + '</p>';
   }
 }
@@ -152,7 +160,7 @@ async function loadProveedores() {
 
 function _provCard(titulo, cuerpo, accion) {
   return '<div class="card" style="padding:1.15rem 1.25rem">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;margin-bottom:0.85rem">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.85rem">' +
       '<h3 style="font-size:0.92rem;font-weight:700">' + titulo + '</h3>' +
       (accion || '') +
     '</div>' + cuerpo + '</div>';
@@ -434,7 +442,7 @@ function _provRenderDetalle() {
       '</span></div>';
 
   cont.innerHTML =
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem">' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem">' +
       _provCard(esc(lista.nombre) + ' <span style="font-weight:400;color:var(--text-dim);font-size:0.82rem">· últimos ' + dias + ' días</span>',
         _provFila('Facturado', _provPesos(r.facturado)) +
         _provFila('Ventas con productos suyos', String(r.ventas)) +
@@ -464,13 +472,15 @@ function _provRenderDetalle() {
             'onchange="if(typeof provMarcarCocina===\'function\')provMarcarCocina(\'' + esc(lista.id) + '\',this)">' +
           '<span><b>Es la cocina</b><small>Sus productos son viandas: se venden en Ventas → Viandas y se cobran con la caja de viandas.</small></span>' +
         '</label>',
-        '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:flex-end">' +
+        '<div style="display:flex;gap:0.4rem;flex-wrap:wrap">' +
           /* Pedido de Thiago (08/10/2026): la lista de lo que se le pide a ESTE proveedor, para
              mandarla por WhatsApp (admin-listas-pedido.js). Solo acá, con el proveedor elegido. */
           '<button class="btn btn-primary" style="width:auto;flex:0 0 auto;padding:0.28rem 0.7rem;font-size:0.78rem" ' +
             'onclick="if(typeof abrirListasPedido===\'function\')abrirListasPedido(\'' + esc(lista.id) + '\')"><i class="bi bi-clipboard-check"></i> Lista de pedidos</button>' +
           '<button class="btn btn-secondary" style="width:auto;flex:0 0 auto;padding:0.28rem 0.7rem;font-size:0.78rem" ' +
             'onclick="openProvExportModal()"><i class="bi bi-download"></i> Exportar</button>' +
+          '<button class="btn btn-primary" style="width:auto;flex:0 0 auto;padding:0.28rem 0.7rem;font-size:0.78rem" ' +
+            'onclick="openProvExportModal(true)"><i class="bi bi-file-earmark-bar-graph"></i> Exportar solo ventas</button>' +
         '</div>') +
       _provCard('Los 10 productos más vendidos de este proveedor',
         top.length ? top.map(filaProd).join('') : nadaVendido) +
@@ -563,10 +573,10 @@ function _provDocExportar(lista, incluirNoVendidos) {
   };
   /* Con los tamaños de un mismo producto juntos, como en pantalla (29/09): el producto con su
      puesto y el total, y abajo cada tamaño con lo suyo. */
-  const top = _provTopJuntos(r.top).slice(0, 10);
+  const top = _provTopJuntos(r.top);
   bloques.push({
     tipo: 'tabla',
-    titulo: 'Los 10 productos más vendidos de este proveedor',
+    titulo: 'Todos los productos vendidos',
     columnas: ['#', 'Producto', 'Categoría', 'Cantidad', 'Monto'],
     anchos: [9, 68, 42, 26, 27],
     derecha: [3, 4],
@@ -633,6 +643,7 @@ function _provDocExportar(lista, incluirNoVendidos) {
   }
 
   return {
+    ajustarTexto: true,
     titulo: 'Proveedor ' + (lista.nombre || ''),
     subtitulo: periodo,
     archivo: 'proveedor_' + (lista.nombre || ''),
@@ -640,15 +651,107 @@ function _provDocExportar(lista, incluirNoVendidos) {
   };
 }
 
-function openProvExportModal() {
+/* El informe para compartir se arma solo con campos de ventas. Nunca recibe los
+   bloques internos (deuda, compras, catálogo, stock) ni el resto del ticket. */
+function _provVentasNetas(ventas, productos) {
+  const prods = new Map(productos.map(p => [p.id, p]));
+  const porLista = new Map();
+  for (const v of ventas) {
+    const items = (v.items || []).filter(Boolean);
+    if (!items.length) continue;
+    // El subtotal guardado ya incluye la oferta del renglón. El descuento general
+    // y el cupón se prorratean entre TODOS los ítems, antes de separar proveedores.
+    const valores = items.map(i => Math.round(100 * Number(i.subtotal != null ? i.subtotal : subtotalItem(i))));
+    const suma = valores.reduce((a, b) => a + b, 0);
+    const neto = v.total == null ? suma : Math.round(100 * (Number(v.total) - Number(v.envio || 0)));
+    const invalida = valores.some(n => !Number.isSafeInteger(n) || n < 0);
+    const fecha = v.fecha && v.fecha.toDate ? v.fecha.toDate() : new Date(v.fecha);
+    const tipo = v._tipo === 'mayorista' ? 'Mayorista' : v.cajaTipo === 'viandas' ? 'Viandas'
+      : (v.pedidoId || v.origen === 'web') ? 'Web' : 'Local';
+    const tocadas = new Set();
+    let acumulado = 0, asignado = 0;
+    items.forEach((i, idx) => {
+      acumulado += valores[idx];
+      // Redondear sobre el acumulado evita residuos y renglones negativos de un centavo.
+      const hasta = !invalida && suma && Number.isSafeInteger(neto)
+        ? Number((BigInt(neto) * BigInt(acumulado) + BigInt(Math.floor(suma / 2))) / BigInt(suma)) : 0;
+      const importe = hasta - asignado;
+      asignado = hasta;
+      const p = prods.get(i.id);
+      if (!p || !p.lista) return;
+      if (!porLista.has(p.lista)) porLista.set(p.lista, { ventas: 0, filas: [] });
+      const d = porLista.get(p.lista);
+      if (!tocadas.has(p.lista)) { d.ventas++; tocadas.add(p.lista); }
+      const cantidad = Number(i.cantidad);
+      if (!Number.isSafeInteger(neto) || neto < 0 || (!suma && neto) ||
+          invalida ||
+          !(cantidad > 0) || !Number.isFinite(cantidad) || !Number.isFinite(fecha.getTime())) {
+        d.error = 'Revisá la venta ' + tipo + ' #' + (v.numero || v.nro || '-') + ' antes de compartir el informe.';
+        return;
+      }
+      d.filas.push({
+        id: p.id, nombre: _provNombre(p) || i.nombre, fecha: _provFecha(fecha),
+        tipo, numero: v.numero || v.nro || '-', cantidad,
+        unidad: (i.tipoVenta || p.tipoVenta) === 'peso' ? 'g' : 'u', importe
+      });
+    });
+  }
+  return porLista;
+}
+
+function _provDocVentas(lista, datos) {
+  const d = datos.ventasNetas.get(lista.id);
+  if (!d || (!d.filas.length && !d.error)) throw Error('No hay ventas de este proveedor en el período.');
+  if (d.error) throw Error(d.error);
+  const productos = new Map();
+  let total = 0;
+  for (const f of d.filas) {
+    const key = f.id + '/' + f.unidad;
+    if (!productos.has(key)) productos.set(key, { nombre: f.nombre, cantidad: 0, unidad: f.unidad, importe: 0 });
+    const p = productos.get(key);
+    p.cantidad += f.cantidad;
+    p.importe += f.importe;
+    total += f.importe;
+  }
+  const filas = d.filas.slice().sort((a,b) => b.fecha.localeCompare(a.fecha) || a.tipo.localeCompare(b.tipo) ||
+    String(b.numero).localeCompare(String(a.numero), 'es', { numeric: true }));
+  const detalle = f => [f.nombre, f.cantidad, f.unidad, f.importe / 100];
+  const cols = ['Producto', 'Cantidad', 'Unidad', 'Neto ($)'];
+  return {
+    titulo: 'Ventas de ' + lista.nombre, archivo: 'ventas_' + lista.nombre + '_' + datos.desde,
+    subtitulo: 'Del ' + datos.desde + ' al ' + datos.hasta + ' · Descuentos y cupones incluidos · Sin envío',
+    horizontal: true, ajustarTexto: true,
+    bloques: [
+      { tipo: 'pares', titulo: 'Resumen del período', filas: [
+        ['Ventas', d.ventas], ['Productos y presentaciones', productos.size],
+        ['Total neto', '$' + (total / 100).toLocaleString('es-AR', { minimumFractionDigits: 2 })]] },
+      { tipo: 'tabla', titulo: 'Ventas por producto', columnas: cols, anchos: [140, 35, 25, 40],
+        derecha: [1, 3], moneda: 3,
+        filas: Array.from(productos.values()).sort((a,b) => b.importe - a.importe).map(detalle) },
+      { tipo: 'tabla', titulo: 'Detalle por venta', columnas: ['Fecha', 'Tipo', 'Venta'].concat(cols),
+        anchos: [25, 23, 24, 104, 25, 17, 36], derecha: [4, 6], moneda: 6,
+        filas: filas.map(f => [f.fecha, f.tipo, '#' + f.numero].concat(detalle(f))) }
+    ]
+  };
+}
+
+function openProvExportModal(soloVentas = false) {
   const m = document.getElementById('provExportModal');
   if (!m || !_provAbierto) return;
   const lista = (listasData || []).find(l => l.id === _provAbierto);
   if (!lista) return;
+  m.dataset.modo = soloVentas ? 'ventas' : 'interno';
+  m.dataset.proveedor = lista.id;
+  document.getElementById('provExportTitulo').textContent = soloVentas ? 'Exportar solo ventas' : 'Exportar proveedor';
+  document.getElementById('provExportInfo').textContent = soloVentas
+    ? 'Para enviar al proveedor. Incluye productos, cantidades e importes por fecha y venta, con descuentos y sin envío.'
+    : 'Para uso interno. Incluye todos los productos vendidos, sus subtotales antes de descuentos generales, el catálogo, las compras y las deudas.';
+  document.getElementById('provExportExtras').hidden = soloVentas;
   const t = document.getElementById('provExportQue');
   if (t) {
     const dias = (_provDatos && _provDatos.dias) || _provDias;
-    t.textContent = lista.nombre + ' · últimos ' + dias + ' días';
+    t.textContent = lista.nombre + ' · últimos ' + dias + ' días' +
+      (_provDatos ? ' · del ' + _provDatos.desde + ' al ' + _provDatos.hasta : '');
   }
   m.classList.add('show');
 }
@@ -670,7 +773,10 @@ function provExportar() {
      de saber si fallo o si tarda. */
   let doc;
   try {
-    doc = _provDocExportar(lista, noVend);
+    const modal = document.getElementById('provExportModal');
+    if (!_provDatos || modal.dataset.proveedor !== lista.id || _provDatos.dias !== _provDias)
+      throw Error('Volvé a abrir el proveedor y el período.');
+    doc = modal.dataset.modo === 'ventas' ? _provDocVentas(lista, _provDatos) : _provDocExportar(lista, noVend);
   } catch (e) {
     showAdminToast('No se pudo preparar la exportación: ' + e.message, 'error');
     return;

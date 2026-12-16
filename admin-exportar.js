@@ -67,7 +67,8 @@ function _expPDF(doc) {
   };
 
   pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); pdf.setTextColor(17);
-  pdf.text(_expTexto(doc.titulo), M, y); y += 6;
+  const titulo = doc.ajustarTexto ? pdf.splitTextToSize(_expTexto(doc.titulo), ancho) : _expTexto(doc.titulo);
+  pdf.text(titulo, M, y); y += 6 * (Array.isArray(titulo) ? titulo.length : 1);
   if (doc.subtitulo) {
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(110);
     pdf.text(_expTexto(doc.subtitulo), M, y); y += 5;
@@ -118,16 +119,22 @@ function _expPDF(doc) {
     cabecera();
 
     (b.filas || []).forEach((f) => {
-      if (salto()) cabecera();
-      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(30);
-      cols.forEach((_, i) => {
-        const x = der.has(i) ? xDe(i) + anchos[i] - 1 : xDe(i) + 1;
-        /* Recortado al ancho de su columna: sin esto un nombre largo se
-           encima con la columna de al lado y quedan dos textos ilegibles. */
-        const txt = pdf.splitTextToSize(_expTexto(f[i]), anchos[i] - 2)[0] || '';
-        pdf.text(txt, x, y, der.has(i) ? { align: 'right' } : undefined);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9);
+      const lineas = cols.map((_, i) => {
+        const texto = i === b.moneda && typeof f[i] === 'number'
+          ? f[i].toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          : _expTexto(f[i]);
+        const partes = pdf.splitTextToSize(texto, anchos[i] - 2);
+        return doc.ajustarTexto ? partes : partes.slice(0, 1);
       });
-      y += 5;
+      const alto = Math.max(1, ...lineas.map(l => l.length)) * 5;
+      if (salto(alto)) cabecera();
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(30);
+      lineas.forEach((l, i) => {
+        const x = der.has(i) ? xDe(i) + anchos[i] - 1 : xDe(i) + 1;
+        l.forEach((txt, j) => pdf.text(txt, x, y + 5 * j, der.has(i) ? { align: 'right' } : undefined));
+      });
+      y += alto;
     });
     y += 3;
   });

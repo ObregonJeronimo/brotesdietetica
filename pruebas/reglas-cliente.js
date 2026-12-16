@@ -38,13 +38,13 @@ const BASE = 'http://' + HOST + '/v1/projects/' + PID + '/databases/(default)/do
 
 /* ---------- identidades ---------- */
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-function sesion(uid, email) {
+function sesion(uid, email, verificado = true, proveedor = 'google.com') {
   const now = Math.floor(Date.now() / 1000);
   return b64({ alg: 'none', typ: 'JWT' }) + '.' + b64({
     iss: 'https://securetoken.google.com/' + PID, aud: PID,
     sub: uid, user_id: uid, iat: now, exp: now + 3600, auth_time: now,
-    email: email, email_verified: true,
-    firebase: { sign_in_provider: 'google.com', identities: { email: [email] } }
+    email: email, email_verified: verificado,
+    firebase: { sign_in_provider: proveedor, identities: { email: [email] } }
   }) + '.';
 }
 const SEMBRADOR = 'owner';                                        /* saltea las reglas, solo para preparar datos */
@@ -264,6 +264,62 @@ async function main() {
   await denegado('las ventas del negocio', () => consultar({ from: [{ collectionId: 'ventas' }] }, CLIENTE));
   await denegado('la caja', () => consultar({ from: [{ collectionId: 'cajas' }] }, CLIENTE));
   await denegado('los clientes del mostrador', () => consultar({ from: [{ collectionId: 'clientes' }] }, CLIENTE));
+
+  console.log('\nPerfiles y sueldos');
+  const mail = 'thiagowendler53@gmail.com';
+  const responsable = sesion('uid-responsable', mail);
+  const acceso = 'permisosPersonal/admin@brotes.test';
+  const docTurnos = 'personal/directorio';
+  const tarifa = 'tarifasPersonal/valor1';
+  const personas = { perfiles: { ana: { nombre:'Ana', activo:true, tarifaId:'valor1' } } };
+  const puesto = { perfilId:'ana', perfilNombre:'Ana', tarifaId:'valor1' };
+  const guardarConHora = (ruta, datos, campo, token, edita=false) => llamar('POST', BASE + ':commit', token, {
+    writes: [{
+      update: { name:'projects/' + PID + '/databases/(default)/documents/' + ruta, fields:campos(datos) },
+      ...(edita ? { updateMask:{ fieldPaths:Object.keys(datos) } } : {}),
+      updateTransforms:[{ fieldPath:campo, setToServerValue:'REQUEST_TIME' }],
+      currentDocument:{ exists:edita }
+    }]
+  });
+  await setear('admins/' + mail, { mail }, SEMBRADOR);
+  await permitido('antes del primer perfil se puede abrir', () => guardarConHora('cajas/vieja', {estado:'abierta'}, 'abiertoEn', ADMIN));
+  await permitido('la cuenta de Thiago puede crear una tarifa', () => crear(tarifa,{perfilId:'ana',centavos:500025}, responsable));
+  await denegado('no alcanza un correo sin verificar', () => leer(tarifa, sesion('uid-no-verificado', mail, false)));
+  await denegado('se exige una cuenta de Google', () => leer(tarifa, sesion('uid-otro-metodo', mail, true, 'password')));
+  await permitido('Thiago crea el directorio', () => crear(docTurnos, personas, responsable));
+  await permitido('caja puede leer nombres', () => leer(docTurnos, ADMIN));
+  await denegado('la tienda no ve nombres', () => leer(docTurnos, CLIENTE));
+  await denegado('un admin común no puede cambiar perfiles', () => setear(docTurnos, personas, ADMIN));
+  await denegado('un admin no se puede habilitar', () => guardarConHora(acceso, {}, 'desde', ADMIN));
+  await denegado('el dueño técnico no hereda acceso a sueldos', () => leer(tarifa, DUENIO));
+  await denegado('un admin común no lee tarifas', () => leer(tarifa, ADMIN));
+  await denegado('el público no lee tarifas', () => leer(tarifa, ANONIMO));
+  await denegado('Thiago no habilita una cuenta sin acceso al panel', () => guardarConHora('permisosPersonal/clienta@gmail.com', {}, 'desde', responsable));
+  await permitido('Thiago habilita al encargado', () => guardarConHora(acceso, {}, 'desde', responsable));
+  await permitido('el encargado lee su permiso', () => leer(acceso, ADMIN));
+  await permitido('el encargado puede leer el valor por hora', () => leer(tarifa, ADMIN));
+  await permitido('puede crear otra versión', () => crear('tarifasPersonal/valor2', {perfilId:'ana',centavos:600000}, ADMIN));
+  await denegado('nadie pisa el valor anterior', () => actualizar(tarifa, {centavos:1}, responsable));
+  await denegado('nadie borra la tarifa', () => borrar(tarifa, ADMIN));
+  await permitido('el encargado puede cambiar un perfil', () => setear(docTurnos, personas, ADMIN));
+  await denegado('el encargado no gestiona los permisos', () => borrar(acceso, ADMIN));
+  await denegado('el encargado no da acceso a otro mail', () => guardarConHora('permisosPersonal/' + mail, {}, 'desde', ADMIN));
+  await permitido('Thiago revoca el permiso', () => borrar(acceso, responsable));
+  await denegado('el encargado ya no ve el monto', () => leer(tarifa, ADMIN));
+  await permitido('la caja de antes se puede cerrar', () => guardarConHora('cajas/vieja',{estado:'cerrada'},'cerradoEn',ADMIN,true));
+  for (const col of ['cajas', 'cajasViandas']) {
+    const ruta = col + '/turno';
+    const abrir = datos => guardarConHora(ruta,{estado:'abierta',...datos},'abiertoEn',ADMIN);
+    await denegado(col + ' exige perfil', () => abrir({}));
+    await denegado(col + ' no permite otra tarifa', () => abrir({...puesto,tarifaId:'valor2'}));
+    await permitido(col + ' un admin sin sueldos puede abrir', () => abrir(puesto));
+    await denegado(col + ' la apertura es inmutable', () => actualizar(ruta,{abiertoEn:new Date(0)},ADMIN));
+    await denegado(col + ' no cambia de persona', () => actualizar(ruta,{perfilId:'otra'},ADMIN));
+    await denegado(col + ' no se puede inventar un cierre', () => actualizar(ruta,{estado:'cerrada',cerradoEn:new Date(0)},ADMIN));
+    await permitido(col + ' se puede cerrar con hora del servidor', () => guardarConHora(ruta,{estado:'cerrada'},'cerradoEn',ADMIN,true));
+    await permitido(col + ' editar una venta sigue marcando el arqueo', () => actualizar(ruta,{editadaPostCierre:true},ADMIN));
+    await denegado(col + ' no se pueden borrar turnos', () => borrar(ruta,ADMIN));
+  }
 
   console.log('\n' + ok + ' pasaron, ' + fail + ' fallaron');
   process.exit(fail ? 1 : 0);

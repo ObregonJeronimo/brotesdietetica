@@ -130,7 +130,7 @@ const PRODS = [
    programa. */
 const provFecha = new Function(cuerpo(srcProv, '_provFecha') + ';return _provFecha;')();
 const F_HASTA = new Date();
-const F_DESDE = new Date(F_HASTA.getTime() - 90 * 86400000);
+const F_DESDE = new Date(F_HASTA.getTime() - 89 * 86400000);
 const D_DESDE = provFecha(F_DESDE), D_HASTA = provFecha(F_HASTA);
 
 t('el codigo real guarda las fechas del periodo como texto, no como Date',
@@ -193,8 +193,8 @@ t('con compras cargadas si aparece, y la diferencia',
   })());
 
 const topB = dp.bloques[1];
-t('el bloque del top se llama como en pantalla',
-  topB.titulo === 'Los 10 productos más vendidos de este proveedor');
+t('la exportación anuncia todos los vendidos',
+  topB.titulo === 'Todos los productos vendidos');
 t('el top va por MONTO: Galletas ($30.900) antes que Nueces ($7.000)',
   topB.filas[0][1] === 'Galletas' && topB.filas[1][1] === 'Nueces');
 t('numera desde 1', topB.filas[0][0] === 1);

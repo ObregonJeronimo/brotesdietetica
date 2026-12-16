@@ -85,7 +85,7 @@ function crearBase(inicial) {
   }
   function coleccion(c) {
     const api = consulta(c);
-    api.doc = id => refDoc(c, id);
+    api.doc = id => refDoc(c, id || ('n' + (++n)));
     api.add = async v => { const id = 'n' + (++n); ops.push('add ' + c); tabla(c)[id] = {}; aplicar(tabla(c)[id], v); return { id }; };
     return api;
   }
@@ -125,7 +125,7 @@ function crearPanel(base, extras) {
   const ctx = Object.assign({
     /* Los console.warn de las lecturas que fallan a proposito ensucian la salida: se callan. */
     console: { log: console.log, error: console.error, warn() {} }, Date, Math, Number, String, Object, Array, Set, Map, Promise, JSON, setTimeout: f => f(), clearTimeout() {},
-    db: base.db, auth: { currentUser: { email: 'prueba@local' } },
+    db: base.db, auth: { currentUser: { email: 'prueba@local' }, onAuthStateChanged() {} },
     firebase: { firestore: { FieldValue: { serverTimestamp: () => ({ __ahora: 1 }), delete: () => ({ __borrar: 1 }), increment: x => ({ __inc: x }), arrayUnion: () => [] } } },
     window: {}, document: documento,
     esc: s => String(s == null ? '' : s),
@@ -141,7 +141,7 @@ function crearPanel(base, extras) {
   ctx.globalThis = ctx;
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(CAJA + '\n' + VDS, ctx, { filename: 'admin-caja+viandas.js' });
+  vm.runInContext(CAJA + '\n' + VDS + '\n' + fs.readFileSync('admin-perfiles.js','utf8'), ctx, { filename: 'admin-caja+viandas.js' });
   return { ctx, PINTADO, reg, run: js => vm.runInContext(js, ctx) };
 }
 
@@ -438,7 +438,7 @@ const ts = (d, h) => new Date(d + 'T' + (h || '12:00') + ':00');
   t('  ni crea otro token de reseña', /const _esVentaWeb=!!window\._pedidoOrigenVentaId&&!_pv2;/.test(ADMIN));
   t('  borrar la del local mientras exista la de viandas no se deja', /borrá primero esa \(en Ventas → Viandas\) y después esta/.test(ADMIN));
   t('la regla nueva: cajasViandas y sus movimientos, solo admins',
-    /match \/cajasViandas\/\{doc\} \{\s*allow read, write: if isAdmin\(\);\s*\}/.test(REGLAS) && /match \/cajasViandas\/\{doc\}\/movimientos\/\{mov\} \{\s*allow read, write: if isAdmin\(\);\s*\}/.test(REGLAS));
+    /match \/cajasViandas\/\{doc\} \{\s*allow read: if isAdmin\(\);\s*allow create: if isAdmin\(\) && aperturaValida\(\);\s*allow update: if isAdmin\(\) && cambioCajaValido\(\);\s*allow delete: if isAdmin\(\) && /.test(REGLAS) && /match \/cajasViandas\/\{doc\}\/movimientos\/\{mov\} \{\s*allow read, write: if isAdmin\(\);\s*\}/.test(REGLAS));
   t('el modulo nuevo se carga despues de la caja', ADMIN.indexOf('<script src="admin-viandas.js">') > ADMIN.indexOf('<script src="admin-caja.js">'));
 
   /* ------------------------------------------------------------------ 11 */

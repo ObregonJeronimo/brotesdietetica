@@ -642,6 +642,29 @@ producción (de los "gramajes" viejos).
 - **Seleccionados del mes y la letra más grande de la tienda** (hechos y probados el 04/12, nunca subidos): la clienta no los quiere.
   Copia en la rama local `respaldo/seleccionados-del-mes`. `PENDIENTE.md`, arriba de todo.
 
+### 5.23 Proveedores · 16/12/2026 · solo local (BP)
+
+- En admin-proveedores.js el informe interno incluye todos los vendidos. El botón **Exportar solo ventas**
+  genera un PDF o Excel por proveedor para compartir. Se identifica cada producto por la lista del catálogo
+  actual. El neto de mercadería se reparte proporcionalmente en centavos antes de separar proveedores.
+  Ventas y compras comparten fechas incluyendo el día de hoy. Ver pruebas y límites en PENDIENTE.md §BP.
+
+### 5.24 Perfiles y sueldos · 16/12/2026 · solo local (BQ)
+
+- admin-perfiles.js se carga en el panel y se integra con Caja, Viandas y Estadísticas. La cuenta
+  thiagowendler53@gmail.com, con Google verificado y acceso al panel, puede dar y quitar el permiso extra
+  en Perfiles a cuentas de administración. Usar una cuenta de mostrador separada. El dueño técnico conserva
+  su rol habitual. El permiso de personal se administra por separado. Quitarlo antes de dar de baja un admin.
+- personal/directorio contiene nombres, estado y referencias. Las versiones de tarifasPersonal son privadas
+  e inmutables. permisosPersonal usa el correo en minúsculas. Las reglas se aplican en Firestore. El panel
+  trabaja con caché en memoria para evitar guardar tarifas en disco al compartir equipo. La tienda sigue igual.
+- Al crear el primer perfil, ambas cajas pasan a exigirlo. Una persona por apertura. Se guarda la tarifa por
+  referencia, el perfil, su nombre y horas de servidor. La apertura actualiza contador, caja y puntero juntos.
+  Cerrar y volver a abrir al cambiar de persona. Los turnos sin perfil previos siguen cerrándose normalmente.
+- En Estadísticas solo las cuentas habilitadas ven el estimado. Se computan cierres, se recortan al mes de
+  Córdoba y se cuenta una sola vez el tramo compartido por persona. La tarifa de la primera apertura se aplica
+  hasta que cierre. Se redondea una vez al mes por persona. No se mueve plata.
+
 ## 6. Decisiones ya tomadas (no volver a discutirlas)
 
 - **Sin stock suficiente se puede vender, con aviso**, y el negativo **aparece** en el Centro de
@@ -731,6 +754,10 @@ producción (de los "gramajes" viejos).
 
 20. **El teléfono viejo en la Factura** (visto el 11/12): `config/factura` dice 351 687 2770 y el comercio usa 351 7534851. Lo cambia la
     clienta en Factura; tocarlo desde acá es un dato de producción, solo con OK. Y "La Herbolaria Artemisa" está visible sin precio.
+
+21. **Proveedores y personal** (§5.23 y §5.24) probados y sin publicar. Requieren OK para las reglas y para el
+    push. Coordinar fuera de uso, reglas primero, panel después y recargar antes de crear perfiles. Thiago
+    habilitará al encargado cuando reciba su correo personal de Google.
 
 ### 7.2 Pendientes anotados en `PENDIENTE.md` §M (del 25/09)
 
