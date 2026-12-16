@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 16/12/2026 · Celulares y tablets · SOLO SANDBOX
+
+- En `/sandbox/index?vista=nueva` se compactaron portada y cabecera, con una fila de filtros deslizable hasta 991 px, subcategorías visibles y menú en dos columnas con poca altura. Se ajustaron controles táctiles, orden, pie, selector de gramos, carrito y confirmación. Al recargar con carrito guardado se vuelven a dibujar sus controles una vez disponible el stock. La tienda publicada sigue sin cambios.
+- Probado en navegador con una copia temporal de los datos públicos de 662 productos y presentaciones (29 categorías y 35 subcategorías), con retiro. 22 tamaños de 320 a 1920 px, sin desborde lateral de página. En 820 px la primera fila pasó de 875 a 526 px desde arriba. Probados menú, Contacto, filtros de Almendras y Pistachos, orden al rotar, sesión y visitante.
+- Pedido 6 en demo-brotes, retiro a $0. Almendra Non Pareil Mediana 250 g a $45.953/kg ($11.488) y un Hornito de Yeso ($10.500). Total guardado $21.988. Un solo descuento de stock, de 1.395 a 1.145 g y de 2 a 1 unidad. Al recargar y cambiar de 250 a 350 g y volver, $11.488, $16.084 y $11.488. Se retiró la ayuda temporal para Auth y simulación de WhatsApp. Sin mensajes externos.
+- Sintaxis y chequeo del panel correctos, 5.333 pruebas en 110 suites sin fallas. Sandbox cerrado y puertos libres. Pendiente probar en equipos físicos, incluido el teclado en pantalla. No se probaron envíos ni WhatsApp real. Antes de publicar hay que integrar el rediseño, hoy excluido de Vercel.
+
 ### 16/12/2026 · Navegación por categorías · SOLO SANDBOX
 
 - En `/sandbox/index?vista=nueva`, la fila de fotos se recorre con flechas o deslizando. «Ver todas» abre la lista alfabética con búsqueda por categoría o subcategoría, con o sin tildes. Reutiliza los filtros de la tienda.

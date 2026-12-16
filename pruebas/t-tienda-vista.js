@@ -25,6 +25,39 @@ prueba('se carga la nueva vista', nuevos.length===2 && nuevos.every(p=>p.startsW
 prueba('el index original no incluye la propuesta',!leer('index.html').includes('sandbox/tienda/'));
 const css=leer('sandbox/tienda/vista.css');
 prueba('el desplazamiento fijo de escritorio no empuja filtros sobre las fotos en móvil', /products-sidebar\s*\{ position:relative; top:auto/.test(css));
+// La propuesta debe seguir usando el mismo orden y el mismo stock al rotar o recargar.
+const propuesta=leer('sandbox/tienda/vista.js');
+const opciones={options:[],add(op){this.options.push(op)}};
+const medio={matches:true,addEventListener(_,fn){this.rotar=fn}};
+vm.runInNewContext(propuesta.slice(propuesta.indexOf('for (const valor of'),propuesta.indexOf("$('.products-toolbar').append")),
+  {ordenar:opciones,matchMedia:()=>medio,Option:function(textContent,value){return {textContent,value}}});
+prueba('orden compacto en celular',opciones.options.map(o=>o.textContent).join('|')==='Ordenar|Precio ↑|Precio ↓|A a Z|Z a A');
+medio.matches=false;
+medio.rotar();
+prueba('al rotar se conservan las opciones y sus valores',opciones.options[1].textContent==='Menor precio' &&
+  opciones.options.map(o=>o.value).join('|')==='|precio-asc|precio-desc|nombre-asc|nombre-desc');
+
+const app=leer('app.js');
+let html='',alLlegar;
+const escenario={crearAtajos(){},filtros:{},productos:[],carrito:[{id:'hornito',cantidad:1,precio:10500}],
+  MutationObserver:class {constructor(fn){alLlegar=fn} observe(){}},
+  document:{getElementById:()=>({querySelectorAll:()=>[],insertBefore(el){html=el.innerHTML}}),createElement:()=>({})},
+  fotoTienda:()=>'',optImg:()=>'',esc:String,FOTO_SIN_FOTO:'',formatPrice:String,esPesoProd:()=>false,pasoCantidad:()=>1};
+vm.runInNewContext(app.slice(app.indexOf('function renderCartItems()'),app.indexOf('function updateShippingBar('))+
+  '\nrenderCartItems();\n'+propuesta.slice(propuesta.indexOf('function alCargarCatalogo()'),propuesta.indexOf('function actualizarTarjetas()')),escenario);
+prueba('sin catálogo no se permite superar la cantidad guardada',html.includes(' disabled'));
+escenario.productos.push({id:'hornito',stock:2});
+alLlegar();
+prueba('la llegada del stock habilita el + sin cambiar el precio ni la cantidad',!html.includes(' disabled') &&
+  escenario.carrito[0].precio===10500 && escenario.carrito[0].cantidad===1);
+escenario.productos[0].stock=1;
+alLlegar();
+prueba('se respeta el límite de stock',html.includes(' disabled'));
+prueba('el menú deja desplazarse con muy poca altura',/\.navbar-collapse\.show\s*\{[^}]*100dvh[^}]*overflow-y:auto/.test(css));
+prueba('filtros de tablet en una sola fila',/@media\(max-width:991\.98px\)\s*\{[^@]*#productos \.category-filters,[^{]*\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/.test(css));
+prueba('el selector de gramos queda accesible en horizontal',/div:has\(> \.pgt-total\)\s*\{[^}]*100dvh[^}]*overflow-y:auto/.test(css));
+prueba('el correo del pie puede cortarse',css.includes('#contacto-footer a { overflow-wrap:anywhere'));
+prueba('el avatar no desplaza el carrito al iniciar sesión',css.includes('#mainNavbar #authNavBtn > * { grid-area:1 / 1 }'));
 const script=leer('sandbox/tienda/muestras.js');
 const altas=[];
 vm.runInNewContext(script, {fetch:async (ruta,opts)=>{

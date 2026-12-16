@@ -40,8 +40,16 @@
   const ordenar = document.createElement('select');
   ordenar.className = 'orden';
   ordenar.setAttribute('aria-label','Ordenar productos');
-  ordenar.innerHTML = '<option value="">Ordenar por</option><option value="precio-asc">Menor precio</option>' +
-    '<option value="precio-desc">Mayor precio</option><option value="nombre-asc">Nombre A-Z</option><option value="nombre-desc">Nombre Z-A</option>';
+  for (const valor of ['','precio-asc','precio-desc','nombre-asc','nombre-desc']) ordenar.add(new Option('',valor));
+  const pantallaChica = matchMedia('(max-width:700px)');
+  function rotulosOrden() {
+    const textos = pantallaChica.matches
+      ? ['Ordenar','Precio ↑','Precio ↓','A a Z','Z a A']
+      : ['Ordenar por','Menor precio','Mayor precio','Nombre A-Z','Nombre Z-A'];
+    textos.forEach((texto,i) => { ordenar.options[i].textContent = texto; });
+  }
+  rotulosOrden();
+  pantallaChica.addEventListener('change',rotulosOrden);
   $('.products-toolbar').append(ordenar);
   function aplicarOrden() {
     const [criterio,dir] = ordenar.value.split('-');
@@ -160,8 +168,14 @@
     categorias.slice().sort((a,b)=>prioridad(a)-prioridad(b)).forEach(c=>carril.append(tarjeta(c)));
     flechas();
   }
-  new MutationObserver(crearAtajos).observe(filtros,{childList:true});
-  crearAtajos();
+  function alCargarCatalogo() {
+    crearAtajos();
+    // Al recargar, el carrito guardado se dibuja antes de conocer el stock.
+    // Recalcular los controles con el catálogo listo, aunque el precio no cambie.
+    if (typeof productos !== 'undefined' && productos.length && carrito.length) renderCartItems();
+  }
+  new MutationObserver(alCargarCatalogo).observe(filtros,{childList:true});
+  alCargarCatalogo();
   function actualizarTarjetas() {
     const porId = new Map(productos.map(p => [p.id,p]));
     grilla.querySelectorAll('.product-card').forEach(card => {
@@ -201,9 +215,16 @@
       const elegido = boton(link.dataset.filtro);
       if (dialogo.open) dialogo.close();
       elegido?.click();
-      if (elegido && link.dataset.sub) {
-        const sub = [...elegido.parentElement.querySelectorAll('.sub-btn')].find(b=>b.textContent.trim()===link.dataset.sub);
-        sub?.click();
+      if (elegido) {
+        const fila = elegido.parentElement.querySelector('.sub-filters-row.show');
+        if (fila) {
+          const sub = [...fila.children].find(b=>b.textContent.trim()===link.dataset.sub);
+          if (sub) sub.click();
+          if (fila.scrollWidth > fila.clientWidth) {
+            fila.scrollLeft = sub ? sub.getBoundingClientRect().left - fila.getBoundingClientRect().left +
+              fila.scrollLeft - (fila.clientWidth - sub.clientWidth) / 2 : 0;
+          }
+        }
       }
       if (elegido && filtros.parentElement.scrollHeight > filtros.parentElement.clientHeight) {
         const barra = filtros.parentElement;
