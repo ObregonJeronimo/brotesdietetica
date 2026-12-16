@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 16/12/2026 · Publicado y verificado · Tienda, proveedores, perfiles y sueldos
+
+- Thiago confirmó el cierre del local y autorizó reglas de Firestore y push. Se comparó el conjunto activo con `8de73d1`, sin diferencias. Tras probar en el emulador, se desplegó solo `firestore:rules` en `brotesdietetica-2f78e`. Se consultó de nuevo el contenido activo y coincidió con el archivo revisado.
+- Push `8de73d1..639f7e5` a main. GitHub confirmó ese commit. Vercel sirvió las 22 rutas comprobadas con el contenido del commit, normalizando CRLF en los textos. Quedaron publicados BP, BQ y la tienda adaptable. Las notas anteriores de «solo local» o «solo sandbox» describen las pruebas previas.
+- Build, sintaxis, 5.333 pruebas en 110 suites y 104 pruebas de reglas sin fallas. Sandbox cerrado, sin procesos ni puertos residuales. En producción se comprobó la tienda en 320, 390, 820 y 1366 px con las 29 categorías y la primera página de 12 tarjetas, y solo el ingreso de /admin. Cero errores de consola. Aviso conocido sobre la caché de Firestore. Sin ingresar al panel real, crear pedidos, modificar datos ni otorgar permisos.
+- Antes de cargar el primer perfil, recargar todas las pestañas del panel de Local y Viandas. Thiago habilita al encargado por correo de Google personal desde Perfiles. Quedan pendientes el control en equipos físicos y la edición de la nueva portada desde el panel.
+
 ### 16/12/2026 · Integración de la tienda para publicar
 
 - `index.html` carga `tienda/vista.css` y `tienda/vista.js` junto con las tres imágenes del diseño aprobado. La portada usa el texto y la imagen de la propuesta. La edición de esa portada desde el panel queda pendiente. El catálogo y los precios siguen a cargo de app.js. Las muestras permanecen en sandbox, excluidas del sitio.

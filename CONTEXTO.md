@@ -642,14 +642,14 @@ producción (de los "gramajes" viejos).
 - **Seleccionados del mes y la letra más grande de la tienda** (hechos y probados el 04/12, nunca subidos): la clienta no los quiere.
   Copia en la rama local `respaldo/seleccionados-del-mes`. `PENDIENTE.md`, arriba de todo.
 
-### 5.23 Proveedores · 16/12/2026 · solo local (BP)
+### 5.23 Proveedores · 16/12/2026 · publicado en 639f7e5 (BP)
 
 - En admin-proveedores.js el informe interno incluye todos los vendidos. El botón **Exportar solo ventas**
   genera un PDF o Excel por proveedor para compartir. Se identifica cada producto por la lista del catálogo
   actual. El neto de mercadería se reparte proporcionalmente en centavos antes de separar proveedores.
   Ventas y compras comparten fechas incluyendo el día de hoy. Ver pruebas y límites en PENDIENTE.md §BP.
 
-### 5.24 Perfiles y sueldos · 16/12/2026 · solo local (BQ)
+### 5.24 Perfiles y sueldos · 16/12/2026 · publicado en 639f7e5 (BQ)
 
 - admin-perfiles.js se carga en el panel y se integra con Caja, Viandas y Estadísticas. La cuenta
   thiagowendler53@gmail.com, con Google verificado y acceso al panel, puede dar y quitar el permiso extra
@@ -755,9 +755,10 @@ producción (de los "gramajes" viejos).
 20. **El teléfono viejo en la Factura** (visto el 11/12): `config/factura` dice 351 687 2770 y el comercio usa 351 7534851. Lo cambia la
     clienta en Factura; tocarlo desde acá es un dato de producción, solo con OK. Y "La Herbolaria Artemisa" está visible sin precio.
 
-21. **Proveedores y personal** (§5.23 y §5.24) probados y sin publicar. Requieren OK para las reglas y para el
-    push. Coordinar fuera de uso, reglas primero, panel después y recargar antes de crear perfiles. Thiago
-    habilitará al encargado cuando reciba su correo personal de Google.
+21. **Proveedores y personal** (§5.23 y §5.24) publicados el 16/12 en 639f7e5 con reglas verificadas.
+    Recargar todas las pestañas antes de crear perfiles. Thiago habilitará al encargado con su Google personal.
+    La tienda adaptable usa tienda/vista.css y tienda/vista.js tanto en producción como en /sandbox/index.
+    No requiere parámetros. Pendiente poder cambiar la nueva portada desde el Editor Web.
 
 ### 7.2 Pendientes anotados en `PENDIENTE.md` §M (del 25/09)
 
