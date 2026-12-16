@@ -109,6 +109,23 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 16/12/2026 · Vista ancha de la tienda · SOLO SANDBOX, pendiente de opinión
+
+- Thiago pidió recorrer una segunda versión antes de decidir. Nueva en http://localhost:5180/sandbox/index?vista=nueva
+  y original en http://localhost:5180/sandbox/index. El panel sigue en http://localhost:5180/sandbox.
+  Se deja abierto por pedido de Thiago. Al reiniciar, con el sandbox listo, correr una vez
+  `node sandbox/tienda/muestras.js` para agregar los 12 productos de muestra solo al emulador demo-brotes.
+- Solo firebase-config.sandbox.js carga sandbox/tienda/vista.css y vista.js si se pide esa variante.
+  Portada baja, crudo, oliva y mostaza, navegación con buscador y chat, atajos fotográficos, grilla de
+  2 a 6 columnas y Nosotros debajo del catálogo. Se reutilizan los filtros y el carrito del sitio.
+- Portada, texto «Elegí lo que te hace bien» y orden de muestra son de presentación. Las fotos y los
+  envases se generaron como ejemplos. Para una versión definitiva falta acordar las imágenes reales,
+  el orden inicial y cómo editar la portada desde el panel. No se cambió la tienda pública ni sus minificados.
+- Pruebas de navegador de 360 a 2560 px. Semillas y subcategorías, búsqueda, orden, panel de consultas,
+  granola $4.600 × 2 = $9.200 y retiro del carrito, descuento de 15% sobre $2.800 = $2.380 y castañas
+  de $28.000 el kilo a $7.000 por 250 g. Sin confirmar pedidos ni enviar mensajes. Sin errores de consola.
+  Sintaxis y chequeo del panel bien. 5.317 pruebas en 110 suites, sin fallas.
+
 ### Proveedores, perfiles y sueldos · 16/12/2026 · SOLO LOCAL
 
 - **BP y BQ** de §1-bis. Panel y reglas locales de Firestore. Thiago autorizó editar y probar en demo-brotes.
