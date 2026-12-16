@@ -249,7 +249,6 @@ body:has(.guia[open]) { overflow:hidden }
   #productos .product-info { padding:10px!important; gap:5px; align-content:stretch }
   #productos .add-to-cart-btn { width:100%; margin-top:auto; padding-block:9px }
   #productos .product-image { aspect-ratio:1.14 }
-  #productos .product-image img[src*="muestra-"] { object-fit:cover }
   #productos .products-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important }
   #productos .atc-qty-wrap { gap:3px }
   #productos .product-footer { width:100% }

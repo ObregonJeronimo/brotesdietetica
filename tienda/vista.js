@@ -1,4 +1,4 @@
-/* Vista alternativa del mismo index. Solo la carga firebase-config.sandbox.js.
+/* Presentación y navegación de la tienda, compartidas con el emulador.
    El carrito, los precios, la paginación y los filtros siguen a cargo de app.js. */
 (() => {
   const $ = s => document.querySelector(s);
@@ -35,7 +35,7 @@
   $('.products-section .section-header').remove();
   $('.products-sidebar').insertAdjacentHTML('afterbegin','<h2>Categorías</h2>');
   $('.products-toolbar').insertAdjacentHTML('afterbegin','<h2>Nuestros productos</h2>');
-  // Mantener el orden del muestrario al entrar. Los controles A-Z y precio
+  // Mantener el orden del catálogo al entrar. Los controles A-Z y precio
   // usan las mismas funciones y ordenan el catálogo completo.
   const ordenar = document.createElement('select');
   ordenar.className = 'orden';

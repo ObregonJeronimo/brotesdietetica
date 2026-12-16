@@ -484,8 +484,10 @@ const APP_JS = fs.existsSync(path.join(__dirname, 'app.js'))
 const idx = path.join(__dirname, 'index.html');
 if (fs.existsSync(idx)) {
   const htmlIdx = fs.readFileSync(idx, 'utf8');
-  const cssTienda = cssDe(htmlIdx, ['styles.css', 'toolbar.css', 'footer-dev.css']);
-  const jsTienda = htmlIdx + '\n' +
+  const cssTienda = cssDe(htmlIdx, ['styles.css', 'toolbar.css', 'footer-dev.css', 'tienda/vista.css']);
+  const vista = fs.readFileSync(path.join(__dirname, 'tienda/vista.js'), 'utf8');
+  new vm.Script(vista, { filename: 'tienda/vista.js' });
+  const jsTienda = htmlIdx + '\n' + vista + '\n' +
     (fs.existsSync(path.join(__dirname, 'app.js')) ? fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8') : '');
   problemas.push(...revisarCss('index.html', htmlIdx, cssTienda, jsTienda));
   const appjs = path.join(__dirname, 'app.js');

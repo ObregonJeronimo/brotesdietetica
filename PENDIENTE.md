@@ -109,6 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 16/12/2026 · Integración de la tienda para publicar
+
+- `index.html` carga `tienda/vista.css` y `tienda/vista.js` junto con las tres imágenes del diseño aprobado. La portada usa el texto y la imagen de la propuesta. La edición de esa portada desde el panel queda pendiente. El catálogo y los precios siguen a cargo de app.js. Las muestras permanecen en sandbox, excluidas del sitio.
+- La misma vista abre en `/sandbox/index` sin parámetros. Se verificaron la portada en 320, 390, 820 y 1366 px, las 29 categorías, Almendras dentro de Frutos secos y el ingreso al panel local, sin errores de consola. Build y 5.333 pruebas en 110 suites más las 104 de reglas sin fallas.
+- Thiago confirmó que el local cerró y autorizó reglas de Firestore y push a main, sin tocar datos, permisos de cuentas ni funciones. Las reglas vigentes coincidían con `8de73d1`.
+
 ### 16/12/2026 · Celulares y tablets · SOLO SANDBOX
 
 - En `/sandbox/index?vista=nueva` se compactaron portada y cabecera, con una fila de filtros deslizable hasta 991 px, subcategorías visibles y menú en dos columnas con poca altura. Se ajustaron controles táctiles, orden, pie, selector de gramos, carrito y confirmación. Al recargar con carrito guardado se vuelven a dibujar sus controles una vez disponible el stock. La tienda publicada sigue sin cambios.

@@ -105,13 +105,3 @@ document.title = 'SANDBOX · ' + document.title;
         (document.body || document.documentElement).appendChild(d);
     });
 })();
-
-// Vista de diseño optativa, exclusiva del emulador. El index normal queda disponible.
-if (location.pathname === '/sandbox/index' && new URLSearchParams(location.search).get('vista') === 'nueva') {
-    const estilo = document.createElement('link');
-    estilo.rel = 'stylesheet';
-    estilo.href = '/sandbox/tienda/vista.css';
-    const propuesta = document.createElement('script');
-    propuesta.src = '/sandbox/tienda/vista.js';
-    document.head.append(estilo, propuesta);
-}
