@@ -109,6 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### Reglas para Codex · 16/12/2026 (local)
+
+- Thiago pidió que Codex retome el contexto y respete las reglas de trabajo de Claude en cada conversación.
+  Quedaron en `AGENTS.md`, en la raíz, con la firma de coautor adaptada a Codex.
+- Solo documentación. Se revisaron las referencias y el diff. No corresponde correr pruebas funcionales ni levantar el sandbox.
+
 ### Subido a producción el 11/12/2026 (push `56301b3..8de73d1`, verificado)
 
 - Thiago: "genial, pushea todo a produccion". Sube BN (la tienda con otra cara, con el verde más claro) y BO (el presupuesto en Productos), con
