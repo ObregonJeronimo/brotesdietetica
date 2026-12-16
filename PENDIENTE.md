@@ -109,6 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 16/12/2026 · Navegación por categorías · SOLO SANDBOX
+
+- En `/sandbox/index?vista=nueva`, la fila de fotos se recorre con flechas o deslizando. «Ver todas» abre la lista alfabética con búsqueda por categoría o subcategoría, con o sin tildes. Reutiliza los filtros de la tienda.
+- Consulta de solo lectura al catálogo público del 16/12. Se verificó la coincidencia de las 29 categorías y 35 subcategorías visibles. Fotos ilustrativas y productos ficticios. Para repetir la muestra en un emulador nuevo, ejecutar `node sandbox/tienda/categorias-demo.js` después de `node sandbox/tienda/muestras.js`. Las etiquetas de ejemplo son una copia de esa fecha, sin sincronización con producción.
+- Probado en celular y escritorio con Almendras, Chía y Viandas. Sintaxis, `npm run check` y `npm test` correctos (5323 pruebas en 110 suites). Pendiente de opinión de Thiago.
+
 ### 16/12/2026 · Vista ancha de la tienda · SOLO SANDBOX, pendiente de opinión
 
 - Thiago pidió recorrer una segunda versión antes de decidir. Nueva en http://localhost:5180/sandbox/index?vista=nueva

@@ -31,7 +31,30 @@ vm.runInNewContext(script, {fetch:async (ruta,opts)=>{
   altas.push({ruta,opts});
   return {ok:true};
 },console});
+const pedidos=[];
+const local='http://127.0.0.1:8080/v1/projects/demo-brotes/databases/(default)/documents';
+const muestra={name:local+'/productos/prod001',updateTime:'hora',fields:{
+  nombre:{stringValue:'Almendra'},codigo:{stringValue:'000001'},categoria:{stringValue:'Frutos secos'}
+}};
+vm.runInNewContext(leer('sandbox/tienda/categorias-demo.js'),{console,fetch:async (ruta,opts)=>{
+  pedidos.push({ruta,body:opts.body && JSON.parse(opts.body)});
+  return {ok:true,json:async()=>({documents:[muestra,{...muestra,name:local+'/productos/otro'}]})};
+}});
 setImmediate(()=>{
+  prueba('la carga de categorías queda en demo-brotes',pedidos.every(p=>p.ruta.startsWith(local)));
+  const ajustes=pedidos.flatMap(p=>p.body?.writes || []);
+  prueba('solo se reetiqueta la muestra conocida',ajustes.length===1 && ajustes[0].update.name===muestra.name &&
+    ajustes[0].currentDocument.updateTime===muestra.updateTime && ajustes[0].updateMask.fieldPaths.join(',')==='categoria,subcategoria');
+  const items=pedidos.filter(p=>p.ruta.startsWith(local+'/productos?documentId=demoVista')).map(p=>p.body.fields);
+  const grupos=new Set(items.map(f=>f.categoria.stringValue));
+  prueba('29 categorías visibles', grupos.size===29);
+  prueba('35 subcategorías',new Set(items.filter(f=>f.subcategoria.stringValue)
+    .map(f=>f.categoria.stringValue+'/'+f.subcategoria.stringValue)).size===35);
+  const vista=leer('sandbox/tienda/vista.js');
+  const [normalizar,imagenes]=vm.runInNewContext(vista.slice(vista.indexOf('const normalizar ='),vista.indexOf('const alias ='))+'[normalizar,imagenes]');
+  prueba('se encuentran los nombres sin acentos',normalizar('  CHÍA ')==='chia');
+  prueba('hay fotos para los 29 rubros',fs.existsSync('sandbox/tienda/mas-categorias.webp') &&
+    [...grupos].every(g=>imagenes.includes(normalizar(g))));
   prueba('una página completa',altas.length===12);
   prueba('solo altas de prueba locales', altas.every(a=>a.opts.method==='POST' &&
     a.ruta.startsWith('http://127.0.0.1:8080/v1/projects/demo-brotes/databases/(default)/documents/productos?documentId=demoTienda')));

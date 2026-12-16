@@ -31,7 +31,7 @@
     '<div class="ancho"><h1>Elegí lo que<br>te hace bien.</h1>' +
     '<a href="#productos" class="ver-productos">Ver productos <i class="bi bi-arrow-right"></i></a></div>';
   tienda.after($('#nosotros'));
-  tienda.insertAdjacentHTML('beforebegin','<nav class="atajos ancho" aria-label="Categorías destacadas"></nav>');
+  tienda.insertAdjacentHTML('beforebegin','<nav class="atajos ancho" aria-label="Explorar categorías"></nav>');
   $('.products-section .section-header').remove();
   $('.products-sidebar').insertAdjacentHTML('afterbegin','<h2>Categorías</h2>');
   $('.products-toolbar').insertAdjacentHTML('afterbegin','<h2>Nuestros productos</h2>');
@@ -52,19 +52,113 @@
   }
   ordenar.addEventListener('change',aplicarOrden);
 
-  const destacadas = ['Frutos secos','Semillas','Harinas','Cereales','Infusiones','Legumbres'];
+  // La lista procede de los filtros que arma la tienda. Las fotos solo definen
+  // el orden de las primeras tarjetas y el recorte correspondiente a cada rubro.
+  const tira = $('.atajos');
+  tira.innerHTML = '<button class="todas" aria-haspopup="dialog"><i class="bi bi-grid"></i>' +
+    '<span>Ver todas<small></small></span></button>' +
+    '<button class="flecha anterior" aria-label="Categorías anteriores"><i class="bi bi-chevron-left"></i></button>' +
+    '<div class="carril"></div>' +
+    '<button class="flecha siguiente" aria-label="Categorías siguientes"><i class="bi bi-chevron-right"></i></button>';
+  const carril = $('.carril');
+  const dialogo = document.createElement('dialog');
+  dialogo.className = 'guia';
+  dialogo.setAttribute('aria-labelledby','guiaTitulo');
+  dialogo.innerHTML = '<div class="guia-cab"><h2 id="guiaTitulo">Todas las categorías</h2>' +
+    '<button class="cerrar" aria-label="Cerrar categorías"><i class="bi bi-x-lg"></i></button></div>' +
+    '<label class="guia-buscar"><i class="bi bi-search"></i><input type="search" ' +
+    'aria-label="Buscar categoría o subcategoría" placeholder="Ej. semillas o chía"></label>' +
+    '<div class="guia-lista"></div><p class="guia-vacia" hidden>No hay coincidencias. Probá con otro nombre.</p>';
+  document.body.append(dialogo);
+  const consulta = $('.guia-buscar input'), directorio = $('.guia-lista');
+  const todos = $('.todas');
+  const anterior = $('.anterior'), siguiente = $('.siguiente');
   const boton = nombre => [...filtros.querySelectorAll('.filter-btn')].find(b => b.textContent.trim() === nombre);
+  const normalizar = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const fotos = ['Frutos secos','Semillas','Harinas y féculas','Cereales y copos','Infusiones y hierbas',
+    'Legumbres y cereales','Aceites','Bazar y decoración','Conservas y dulces','Cremas corporales',
+    'Endulzantes','Esencias y saborizantes','Especias y condimentos','Frescos','Frutas secas y desecadas',
+    'Galletas y snacks','General','Golosinas','Higiene personal','Lácteos y bebidas vegetales','Mascotas',
+    'Medicinas naturales','Panificados','Panificados sin TACC','Pastas y fideos','Repostería','Suplementos',
+    'Untables','Viandas y comidas listas'];
+  const imagenes = fotos.map(normalizar);
+  const alias = {harinas:2,cereales:3,infusiones:4,legumbres:5,snacks:15};
+  let categorias = [];
+  function tarjeta(cat,sub) {
+    const b = document.createElement('button');
+    b.className = 'rubro';
+    b.dataset.filtro = cat.nombre;
+    if (sub) b.dataset.sub = sub;
+    const titulo = document.createElement('span');
+    titulo.textContent = sub || cat.etiqueta;
+    if (sub) {
+      const padre = document.createElement('small');
+      padre.textContent = cat.etiqueta;
+      titulo.append(padre);
+    }
+    b.append(titulo);
+    const otra = cat.foto >= 6;
+    const i = otra ? cat.foto - 6 : cat.foto;
+    const columnas = otra ? 6 : 3;
+    if (otra) b.classList.add('mas-fotos');
+    b.style.setProperty('--x', (i%columnas)*100/(columnas-1)+'%');
+    b.style.setProperty('--y', Math.floor(i/columnas)*100/(otra?3:1)+'%');
+    if (cat.etiqueta.length > 17) b.classList.add('largo');
+    b.setAttribute('aria-pressed',String(cat.btn.classList.contains('active') && !sub));
+    return b;
+  }
+  function listar() {
+    const q = normalizar(consulta.value);
+    directorio.replaceChildren();
+    for (const cat of categorias) {
+      if (normalizar(cat.nombre).includes(q)) directorio.append(tarjeta(cat));
+      if (q) cat.subs.filter(s => normalizar(s).includes(q)).forEach(s => directorio.append(tarjeta(cat,s)));
+    }
+    $('.guia-vacia').hidden = !!directorio.childElementCount;
+    directorio.scrollTop = 0;
+  }
+  function verTodas() {
+    consulta.value = '';
+    listar();
+    dialogo.showModal();
+    if (matchMedia('(min-width: 992px)').matches) consulta.focus();
+  }
+  todos.onclick = verTodas;
+  $('.guia .cerrar').onclick = () => dialogo.close();
+  dialogo.onclick = e => {
+    const r=dialogo.getBoundingClientRect();
+    if (e.target===dialogo && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) dialogo.close();
+  };
+  consulta.addEventListener('input',listar);
+  consulta.addEventListener('keydown',e => {
+    if (e.key === 'Enter' && directorio.childElementCount===1) directorio.firstElementChild.click();
+  });
+  function flechas() {
+    anterior.disabled = carril.scrollLeft < 2;
+    siguiente.disabled = carril.scrollLeft + carril.clientWidth >= carril.scrollWidth - 2;
+  }
+  function avanzar(sentido) {
+    const paso = carril.children[1]?.offsetLeft - carril.firstElementChild?.offsetLeft;
+    if (paso) carril.scrollBy({left:sentido * paso * Math.max(1, Math.round(carril.clientWidth/paso))});
+  }
+  anterior.onclick = () => avanzar(-1);
+  siguiente.onclick = () => avanzar(1);
+  carril.addEventListener('scroll',flechas,{passive:true});
+  new ResizeObserver(flechas).observe(carril);
   function crearAtajos() {
-    const grupo = $('.atajos');
-    grupo.replaceChildren();
-    destacadas.forEach((nombre,i) => {
-      if (!boton(nombre) || grupo.children.length >= 5) return;
-      const b = document.createElement('button');
-      b.textContent = b.dataset.filtro = nombre;
-      b.style.setProperty('--x', (i%3)*50+'%');
-      b.style.setProperty('--y', i>=3 ? '100%' : '0%');
-      grupo.append(b);
+    categorias = [...filtros.querySelectorAll('.filter-group')].map(g => {
+      const btn = g.querySelector('.filter-btn'), nombre = btn.textContent.trim();
+      const clave = normalizar(nombre);
+      const foto = alias[clave] ?? imagenes.indexOf(clave);
+      const subs = [...g.querySelectorAll('.sub-btn')].slice(1).map(b => b.textContent.trim());
+      return {btn,nombre,subs,etiqueta:fotos[imagenes.indexOf(clave)] || nombre, foto:foto<0?29:foto};
     });
+    tira.hidden = !categorias.length;
+    todos.querySelector('small').textContent = categorias.length + ' categorías';
+    carril.replaceChildren();
+    const prioridad = c => c.foto < 6 ? c.foto : 6;
+    categorias.slice().sort((a,b)=>prioridad(a)-prioridad(b)).forEach(c=>carril.append(tarjeta(c)));
+    flechas();
   }
   new MutationObserver(crearAtajos).observe(filtros,{childList:true});
   crearAtajos();
@@ -79,7 +173,9 @@
       card.querySelector('.product-name').after(medida);
     });
     const activo = filtros.querySelector('.filter-btn.active')?.textContent.trim();
-    document.querySelectorAll('.atajos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filtro === activo)));
+    const actual = categorias.find(c => c.nombre===activo);
+    $('.products-toolbar h2').textContent = actual ? actual.etiqueta : 'Nuestros productos';
+    carril.querySelectorAll('.rubro').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filtro === activo)));
   }
   new MutationObserver(actualizarTarjetas).observe(grilla,{childList:true});
   function prepararOrden() {
@@ -103,7 +199,16 @@
       buscador.value = '';
       onSearchInput('');
       const elegido = boton(link.dataset.filtro);
+      if (dialogo.open) dialogo.close();
       elegido?.click();
+      if (elegido && link.dataset.sub) {
+        const sub = [...elegido.parentElement.querySelectorAll('.sub-btn')].find(b=>b.textContent.trim()===link.dataset.sub);
+        sub?.click();
+      }
+      if (elegido && filtros.parentElement.scrollHeight > filtros.parentElement.clientHeight) {
+        const barra = filtros.parentElement;
+        barra.scrollTop += elegido.getBoundingClientRect().top - barra.getBoundingClientRect().top - 55;
+      }
       if (elegido && filtros.scrollWidth > filtros.clientWidth) {
         const offset = elegido.getBoundingClientRect().left - filtros.getBoundingClientRect().left;
         filtros.scrollLeft += offset - (filtros.clientWidth - elegido.clientWidth) / 2;
