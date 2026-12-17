@@ -109,6 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 16/12/2026 · Solo local · Pago por hora en Perfiles
+
+- Alta y edición muestran el valor por hora, limitan los centavos a dos cifras y aplican el formato argentino al salir. Un ingreso rechazado avisa y bloquea el guardado hasta corregirlo. Sin cambios en el cálculo ni en Firebase de producción.
+- En demo-brotes, Ana y Luz se guardaron a $3.500,23. Se probaron escritura, pegado, cancelación, recarga y cambio de Ana a $4.500,50. Solo tres tarifas válidas en el emulador. Con turnos simulados de 9 a 13:30 en Local y de 10 a 11 en Viandas, Estadísticas mantuvo la tarifa anterior y mostró 04:30:00 y $15.751,04.
+- Sintaxis, npm run check y 5355 pruebas en 110 suites sin fallas. Formulario revisado a 320, 390, 820 y 1366 px y con letra al 125%. Sin errores de consola. Sandbox cerrado y puertos libres. Aparte, a 320 px la barra superior existente desborda a la derecha. Queda pendiente si Thiago quiere ajustarla.
+
 ### 16/12/2026 · Publicada y verificada · Flor del logo en la portada
 
 - Se corrigieron los tres rótulos de las bolsas en `tienda/portada.webp` usando el logo de la cabecera como referencia. Mismo encuadre de 2172 × 724, 367.030 bytes.

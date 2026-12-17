@@ -12,6 +12,47 @@ async function main() {
     ['1.2',0], ['1e5',0], ['1.200,250',0], ['1.234.567,89',123456789]]) {
     t('pago por hora ' + texto, leerCentavos(texto) === n);
   }
+  const campo = {
+    validity: {}, setCustomValidity(m) { this.validity.customError = !!m; },
+    setAttribute() {}, setSelectionRange() {}
+  }, ayuda = {};
+  const cargar = ctx.p.prepararImporte(campo, ayuda);
+  function ingresar(texto, inputType = 'insertText') {
+    campo.onbeforeinput();
+    campo.value = texto;
+    campo.oninput({ inputType, data:inputType === 'insertReplacementText' ? texto : null });
+  }
+  const escribir = texto => { for (const c of texto) ingresar(campo.value + c); };
+  escribir('3.500,23');
+  t('muestra el pago por hora con centavos', !campo.validity.customError && ayuda.textContent.includes('$3.500,23'));
+  escribir('22222');
+  t('bloquea el tercer decimal y avisa', campo.value === '3.500,23' && campo.validity.customError && ayuda.textContent.includes('dos decimales'));
+  ingresar('3500,2');
+  campo.onblur();
+  t('corrige y completa los centavos', !campo.validity.customError && campo.value === '3.500,20');
+  for (const mal of ['3.500,2222222','3500.23','3..500','-800','1e3','0,00','99.999.999,99999','100000000']) {
+    cargar('3.500,23');
+    ingresar(mal, 'insertFromPaste');
+    campo.onblur();
+    t('no reemplaza ni permite guardar al pegar ' + mal, campo.value === '3.500,23' &&
+      campo.validity.customError && ayuda.textContent.includes('No se aceptó'));
+  }
+  cargar('');
+  ingresar('3.500,2222222','insertReplacementText');
+  t('rechaza el ingreso en bloque aunque el teclado no indique pegado', !campo.value && campo.validity.customError);
+  escribir('3500,');
+  campo.onblur();
+  t('no guarda la coma sin centavos', campo.validity.customError && ayuda.textContent.includes('Completá'));
+  cargar('');
+  escribir('3500.23');
+  t('un punto decimal no se pierde ni multiplica el pago', campo.validity.customError && !leerCentavos(campo.value));
+  cargar('');
+  t('cancelar la edición limpia el aviso', !campo.value && !campo.validity.customError);
+  for (const [entrada,salida] of [['3500','3.500,00'], ['3500,23','3.500,23'], ['0,01','0,01'], ['99.999.999,99','99.999.999,99']]) {
+    ingresar(entrada, 'insertFromPaste');
+    campo.onblur();
+    t('formato al salir ' + entrada, campo.value === salida && !campo.validity.customError);
+  }
   const mes = '2026-12', [inicio, fin] = limites(mes), h = 3600000;
   t('Córdoba, diciembre y cambio de año', new Date(inicio).toISOString() === '2026-12-01T03:00:00.000Z' &&
     new Date(fin).toISOString() === '2027-01-01T03:00:00.000Z');
@@ -20,6 +61,10 @@ async function main() {
   const caja = (a,b,id='a') => ({ perfilId:tarifas.get(id).perfilId, perfilNombre:tarifas.get(id).perfilId, tarifaId:id, estado:'cerrada',
     abiertoEn:inicio + a*h, cerradoEn:inicio + b*h });
   const cuenta = (...cs) => liquidar(cs, mes, tarifas);
+  tarifas.set('hora', { perfilId:'Ana', centavos:leerCentavos('3.500,23') });
+  const medio = cuenta(caja(9,13.5,'hora'));
+  t('cuatro horas y media a $3.500,23', medio.total === 1575104 && duracion(medio.empleados[0].tiempo) === '04:30:00');
+  t('dos turnos de cuatro horas y media se redondean juntos', cuenta(caja(9,13.5,'hora'),caja(33,37.5,'hora')).total === 3150207);
   const r = cuenta(caja(11,15), caja(9,13), caja(10,11), caja(11,12,'b'));
   t('no duplica horas parciales o totalmente superpuestas', r.empleados[0].tiempo === 6*h);
   t('cada persona cuenta independientemente', r.total === 2160000 + 450050);

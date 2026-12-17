@@ -52,6 +52,56 @@ const Personal = (() => {
     return n > 0 && n <= 9999999999 ? n : 0;
   }
 
+  function prepararImporte(campo, ayuda) {
+    const ejemplo = 'Usá coma para los centavos. Ejemplo: 3.500,23.';
+    const invalido = 'Ingresá un importe mayor a cero. Ejemplo: 3.500,23.';
+    let anterior = '', inicio = 0, fin = 0;
+    function mostrar(error) {
+      const n = leerCentavos(campo.value);
+      campo.setCustomValidity(error);
+      campo.setAttribute('aria-invalid', error ? 'true' : 'false');
+      ayuda.textContent = error || (n ? dinero(n) + ' por hora. Los minutos también cuentan.' : ejemplo);
+    }
+    function cargarValor(texto) {
+      campo.value = anterior = texto;
+      mostrar('');
+    }
+    campo.onbeforeinput = () => {
+      inicio = campo.selectionStart;
+      fin = campo.selectionEnd;
+    };
+    campo.oninput = e => {
+      const texto = campo.value.trim();
+      // Validar el intento entero. Un maxlength podría cortar un pegado y cambiar el pago.
+      const enBloque = e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' ||
+        (e.data && e.data.length > 1);
+      let error = '';
+      if (/,\d{3}/.test(texto)) error = 'Usá hasta dos decimales.';
+      else if (texto.split(',')[0].replace(/\./g, '').length > 8) error = 'El máximo es $99.999.999,99 por hora.';
+      else if (texto && (enBloque ? !leerCentavos(texto) : !/^\d+(?:\.\d{0,3}){0,2}(?:,\d{0,2})?$/.test(texto)))
+        error = invalido;
+      if (error) {
+        campo.value = anterior;
+        campo.setSelectionRange(inicio, fin);
+        mostrar('No se aceptó el cambio. ' + error + ' Volvé a ingresar el importe.');
+        return;
+      }
+      // Conservar el punto al editar: 3500.23 nunca debe convertirse en 350023.
+      campo.value = anterior = texto;
+      const incompleto = /^\d{1,3}(?:\.\d{3})?\.\d{0,2}$/.test(texto) || texto.endsWith(',');
+      if (!texto || incompleto || leerCentavos(texto)) mostrar('');
+      else mostrar(texto.includes('.') ? ejemplo : invalido);
+    };
+    campo.onblur = () => {
+      if (campo.validity.customError || !campo.value) return;
+      const n = leerCentavos(campo.value);
+      if (n) cargarValor(dinero(n).slice(1));
+      else mostrar(campo.value.endsWith(',') ? 'Completá los centavos o borrá la coma.' : ejemplo);
+    };
+    cargarValor('');
+    return cargarValor;
+  }
+
   async function valor(id, perfilId) {
     const s = await tarifas().doc(id).get({ source: 'server' });
     const d = s.exists && s.data();
@@ -75,7 +125,8 @@ const Personal = (() => {
         '<div class="per-grid"><form class="card per-card" id="perAlta" autocomplete="off">' +
           '<h3 id="perTitulo">Nuevo perfil</h3>' +
           '<label for="perNombre">Nombre</label><input class="form-input" required maxlength="60" id="perNombre" placeholder="Ej. Ana Gómez">' +
-          '<label for="perImporte">Pago por hora ($)</label><input class="form-input" type="text" inputmode="decimal" maxlength="14" required id="perImporte" placeholder="Ej. 3.500,50">' +
+          '<label for="perImporte">Pago por hora ($)</label><input class="form-input" type="text" inputmode="decimal" required id="perImporte" aria-describedby="perAyuda" placeholder="Ej. 3.500,23">' +
+          '<p id="perAyuda" aria-live="polite"></p>' +
           '<p>El valor se toma al abrir la caja. Si lo cambiás, se aplica desde la próxima apertura.</p>' +
           '<div class="per-linea"><button class="btn btn-primary" id="perGuardar">Crear perfil</button>' +
           '<button type="button" class="btn btn-secondary" id="perCancelar" hidden>Cancelar</button></div></form>' +
@@ -89,12 +140,13 @@ const Personal = (() => {
           ).join('') : '<p>Creá el primer perfil para empezar a registrar horas en las dos cajas.</p>') +
         '</div></div><div id="perPermisos"></div>';
       const form = el('perAlta'), guardar = el('perGuardar');
+      const cargarImporte = prepararImporte(el('perImporte'), el('perAyuda'));
       let editado = null, ocupado = false;
       const editar = id => {
         editado = id;
         el('perTitulo').textContent = id ? 'Editar perfil' : 'Nuevo perfil';
         el('perNombre').value = id ? ps[id].nombre : '';
-        el('perImporte').value = id ? dinero(precios.get(id)).slice(1) : '';
+        cargarImporte(id ? dinero(precios.get(id)).slice(1) : '');
         guardar.textContent = id ? 'Guardar cambios' : 'Crear perfil';
         el('perCancelar').hidden = !id;
         el('perNombre').focus();
@@ -129,7 +181,7 @@ const Personal = (() => {
         e.preventDefault();
         const nombre = el('perNombre').value.trim().replace(/\s+/g, ' ');
         const centavos = leerCentavos(el('perImporte').value);
-        if (!nombre || !centavos) return showAdminToast('Completá el nombre y un pago mayor a cero. Ejemplo: 3.500,50', 'error');
+        if (!nombre || !centavos) return showAdminToast('Completá el nombre y un pago mayor a cero. Ejemplo: 3.500,23', 'error');
         grabar(editado, nombre, centavos, editado ? ps[editado].activo : true);
       };
       body.querySelectorAll('[data-editar]').forEach(b => b.onclick = () => editar(lista[b.dataset.editar][0]));
@@ -296,6 +348,6 @@ const Personal = (() => {
     if (sec !== 'perfiles') { ficha++; el('personalBody').replaceChildren(); }
     if (sec !== 'stats') { informe++; el('personalStats').replaceChildren(); }
   }
-  return { iniciar, preparar, turno, cargar, estadisticas, salir, leerCentavos, liquidar, limites, duracion };
+  return { iniciar, preparar, turno, cargar, estadisticas, salir, leerCentavos, prepararImporte, liquidar, limites, duracion };
 })();
 Personal.iniciar();

@@ -135,6 +135,8 @@
         .per-fila,.per-card details{border-top:1px solid var(--border);padding-top:.8rem}
         .per-fila,.per-card .per-linea{justify-content:space-between}
         .per-card select{flex:1 1 15rem;min-width:0}
+        #perImporte[aria-invalid="true"]{border-color:var(--danger)}
+        #perImporte[aria-invalid="true"] + #perAyuda{color:var(--text);font-weight:600}
         .per-card summary{cursor:pointer;line-height:1.6}
         .per-total{font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--accent-light)}
         @media(max-width:60rem){.per-grid{grid-template-columns:minmax(0,1fr);gap:0}}
