@@ -109,11 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
-### 16/12/2026 · Local · Flor del logo en la portada
+### 16/12/2026 · Publicada y verificada · Flor del logo en la portada
 
-- Se corrigieron los tres rótulos de las bolsas en `tienda/portada.webp` usando el logo de la cabecera como referencia. Mismo encuadre de 2172 × 724, 367.030 bytes. Pendiente de publicación.
+- Se corrigieron los tres rótulos de las bolsas en `tienda/portada.webp` usando el logo de la cabecera como referencia. Mismo encuadre de 2172 × 724, 367.030 bytes.
 - En demo-brotes se revisaron 1366, 820 y 390 px. El recorte de celular conserva dos bolsas visibles. «Ver productos» lleva al catálogo. Sin errores de consola. Sandbox cerrado y puertos libres.
 - Se agregó una prueba para detectar la vuelta de la foto anterior. Pasaron node --check, npm run check y 5334 pruebas en 110 suites, sin fallas.
+- Tras repetir el build y las pruebas, se publicó 639f7e5..d925a25 en main. GitHub confirmó el commit. Las 12 rutas comprobadas en Vercel coincidieron con el commit, incluida la foto byte por byte. Se revisaron la tienda en 1366, 820 y 390 px y la pantalla de ingreso de /admin, sin errores de consola. Sin iniciar sesión ni modificar datos ni reglas.
 
 ### 16/12/2026 · Publicado y verificado · Tienda, proveedores, perfiles y sueldos
 
