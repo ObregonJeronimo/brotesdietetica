@@ -109,6 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 16/12/2026 · Local · Flor del logo en la portada
+
+- Se corrigieron los tres rótulos de las bolsas en `tienda/portada.webp` usando el logo de la cabecera como referencia. Mismo encuadre de 2172 × 724, 367.030 bytes. Pendiente de publicación.
+- En demo-brotes se revisaron 1366, 820 y 390 px. El recorte de celular conserva dos bolsas visibles. «Ver productos» lleva al catálogo. Sin errores de consola. Sandbox cerrado y puertos libres.
+- Se agregó una prueba para detectar la vuelta de la foto anterior. Pasaron node --check, npm run check y 5334 pruebas en 110 suites, sin fallas.
+
 ### 16/12/2026 · Publicado y verificado · Tienda, proveedores, perfiles y sueldos
 
 - Thiago confirmó el cierre del local y autorizó reglas de Firestore y push. Se comparó el conjunto activo con `8de73d1`, sin diferencias. Tras probar en el emulador, se desplegó solo `firestore:rules` en `brotesdietetica-2f78e`. Se consultó de nuevo el contenido activo y coincidió con el archivo revisado.

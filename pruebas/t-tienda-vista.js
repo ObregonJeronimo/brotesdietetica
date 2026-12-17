@@ -13,6 +13,11 @@ prueba('no se duplica el diseño en el emulador',!leer('firebase-config.sandbox.
 prueba('el panel no carga el diseño de la tienda',!leer('admin.html').includes('tienda/vista'));
 prueba('se publican los estilos y la navegación',!ignorados.includes('tienda/')&&ignorados.includes('sandbox/'));
 const css=leer('tienda/vista.css');
+const portada=fs.readFileSync('tienda/portada.webp');
+const portadaConManzanas='82954fbc721f1fb4231176952e9880d55ee57190ff2b29d01fef41bb7cc4d763';
+prueba('la portada sigue en WebP y no se restaura la foto con el logo incorrecto',
+  portada.toString('ascii',0,4)==='RIFF' && portada.toString('ascii',8,12)==='WEBP' &&
+  require('crypto').createHash('sha256').update(portada).digest('hex')!==portadaConManzanas);
 prueba('se sirven las tres imágenes del diseño',new Set(css.match(/url\([^)]+\.webp\)/g)).size===3 &&
   ['portada.webp','categorias.webp','mas-categorias.webp'].every(f=>css.includes('url('+f+')')&&fs.existsSync('tienda/'+f)));
 prueba('el desplazamiento fijo de escritorio no empuja filtros sobre las fotos en móvil', /products-sidebar\s*\{ position:relative; top:auto/.test(css));
