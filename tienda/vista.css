@@ -48,12 +48,27 @@ section[id],#contacto-footer,#productos .products-main { scroll-margin-top:calc(
 #mainNavbar #avatarNavBtn { width:36px; height:36px; font-size:14px; background:var(--brand-verde) }
 
 /* Foto de portada a la derecha, con espacio para que el titular siga siendo texto. */
-#inicio { display:flex; min-height:0; height:clamp(250px,18.5vw,455px); justify-content:center; padding:0;
-  background:linear-gradient(90deg,#f6ebd9 0%,#f5e7d2 28%,transparent 48%),
-    url(portada.webp) right 53% / auto 130% no-repeat,#f5e7d2 }
+#inicio { display:flex; flex-direction:column; position:relative; isolation:isolate; overflow:hidden; --alto-portada:clamp(250px,18.5vw,455px);
+  min-height:var(--alto-portada); height:auto; justify-content:center; padding:0; background:#f5e7d2 }
 #inicio::before,#inicio::after { display:none }
-#inicio .ancho { padding-left:2.8% }
-#inicio h1 { font:700 clamp(58px,4.85vw,114px)/.98 var(--titular); letter-spacing:-.047em;
+#inicio.varias-portadas { display:grid; grid-template-columns:minmax(0,1fr) }
+.escena-portada[aria-hidden] { visibility:hidden; pointer-events:none }
+.escena-portada { grid-area:1/1; display:flex; align-items:center; min-height:inherit; padding-block:12px }
+.foto-portada,.foto-portada::after,.foto-portada img { position:absolute; inset:0; width:100%; height:100% }
+.foto-portada { overflow:hidden; pointer-events:none }
+.foto-portada img { object-fit:cover; object-position:var(--foco); max-width:none }
+.foto-portada.foto-original img { inset:auto; left:var(--px,100%); top:var(--py,53%); width:auto;
+  height:var(--tam,130%); transform:translate(var(--tx,-100%),var(--ty,-53%)) }
+.foto-portada::after { content:""; background:linear-gradient(90deg,#f5e7d2 4%,#f5e7d2ed 32%,transparent 69%) }
+.foto-portada.foto-original::after { background:linear-gradient(90deg,#f6ebd9 0%,#f5e7d2 28%,transparent 48%) }
+#inicio .ancho { position:relative; z-index:3; padding-left:2.8%; text-align:left }
+#inicio .ancho > * { max-width:53%; overflow-wrap:anywhere; white-space:pre-line }
+#inicio .bajada-portada { font-size:clamp(14px,1.1vw,20px); line-height:1.35; color:#333523; margin:0 0 .8em }
+.mandos-portada { position:absolute; right:2.5%; bottom:12px; z-index:4; display:flex; align-items:center;
+  background:#323523f2; color:white; border-radius:28px; padding:0 3px; font:600 13px/1 system-ui }
+.mandos-portada button { background:none; color:inherit; border:0; width:42px; height:42px; border-radius:50% }
+.mandos-portada button:hover { background:#ffffff24 }
+#inicio .titulo-portada { font:700 clamp(58px,4.85vw,114px)/.98 var(--titular); letter-spacing:-.047em;
   margin:0 0 .32em; color:#333523 }
 .ver-productos { display:inline-flex; gap:.9em; align-items:center; padding:.64em 1.28em;
   background:var(--brand-verde); color:white; text-decoration:none; font-size:clamp(15px,1.06vw,22px);
@@ -170,7 +185,7 @@ body:has(.guia[open]) { overflow:hidden }
   #productos .filter-group { border-top:1px solid var(--color-borde) }
 }
 @media(min-width:2460px) {
-  #inicio { background-size:cover,1780px auto; background-position:center,calc(50% + 340px) 53% }
+  #inicio { --tam:593.33px; --px:calc(50% + 340px); --tx:-50% }
   #inicio::after { display:block; inset:0; background:linear-gradient(90deg,#f5e7d2 calc(50% - 560px),transparent calc(50% - 350px),transparent calc(50% + 960px),#f5e7d2 calc(50% + 1225px)) }
   #inicio .ancho { position:relative; z-index:3 }
 }
@@ -215,8 +230,8 @@ body:has(.guia[open]) { overflow:hidden }
   .orden { min-height:44px; flex:none }
   #productos .products-layout { gap:9px }
   #productos .products-grid { order:3 }
-  #inicio { height:210px; background-size:cover,auto 145%; background-position:center,72% 55% }
-  #inicio h1 { font-size:clamp(40px,5.9vw,53px) }
+  #inicio { --alto-portada:210px; --tam:145%; --px:72%; --tx:-72%; --py:55%; --ty:-55% }
+  #inicio .titulo-portada { font-size:clamp(40px,5.9vw,53px) }
   #productos .product-footer { flex-direction:row }
   #productos .products-grid { gap:12px!important }
   #productos .products-sidebar { position:relative; top:auto; overflow:visible }
@@ -236,10 +251,17 @@ body:has(.guia[open]) { overflow:hidden }
   #mainNavbar .nombre-carrito { display:none }
   #mainNavbar .cart-btn { gap:5px }
   #mainNavbar .cart-btn i { font-size:1.5rem }
-  #inicio { height:clamp(156px,43vw,210px); background-size:cover,auto 120%;
-    background-position:center,41% 50%; background-image:linear-gradient(90deg,#f5e6ce 0%,#f5e6cedb 30%,transparent 64%),url(portada.webp) }
+  #inicio { --alto-portada:clamp(156px,43vw,210px); --tam:120%; --px:41%; --tx:-41%; --py:50%; --ty:-50% }
+  #inicio .foto-portada img { object-position:var(--foco-movil) }
+  #inicio .foto-movil img { inset:0; width:100%; height:100%; transform:none }
+  #inicio .foto-portada::after { background:linear-gradient(90deg,#f5e6ce 0%,#f5e6ceee 38%,transparent 86%) }
+  #inicio .foto-original:not(.foto-movil)::after { background:linear-gradient(90deg,#f5e6ce 0%,#f5e6cedb 30%,transparent 64%) }
+  #inicio .bajada-portada { font-size:13px }
+  .mandos-portada { bottom:8px; font-size:12px }
+  .mandos-portada button { width:36px; height:40px }
+  #inicio.varias-portadas .ver-productos { max-width:48% }
   #inicio .ancho { padding-left:0 }
-  #inicio h1 { font-size:clamp(29px,7.8vw,44px); margin-bottom:.42em }
+  #inicio .titulo-portada { font-size:clamp(29px,7.8vw,44px); margin-bottom:.42em }
   .ver-productos { font-size:13px; padding:9px 13px; gap:8px; min-height:44px }
   #productos h2 { font-size:clamp(23px,5.7vw,30px) }
   #productos .products-toolbar { gap:6px }
@@ -258,8 +280,11 @@ body:has(.guia[open]) { overflow:hidden }
 @media (max-width:375px) {
   #mainNavbar .container { column-gap:0 }
   #mainNavbar .navbar-brand { padding-right:7px }
-  #inicio h1 { font-size:7.9vw }
-  #inicio { background-position:center,42% 50% }
+  #inicio .titulo-portada { font-size:7.9vw }
+  .mandos-portada button { width:32px }
+  #inicio .ancho > .titulo-portada { max-width:57% }
+  #inicio .ver-productos { padding-inline:8px; gap:4px; font-size:12px }
+  #inicio { --px:42%; --tx:-42% }
   #productos h2 { font-size:clamp(18px,5.45vw,21px) }
   #productos .product-name { font-size:14px!important }
   .franja { font-size:11px }
@@ -315,8 +340,8 @@ body:has(.guia[open]) { overflow:hidden }
 }
 @media(max-height:500px) and (max-width:991.98px) {
   #mainNavbar .navbar-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px }
-  #inicio { height:144px; background-size:cover,auto 170% }
-  #inicio h1 { font-size:32px; margin-bottom:10px }
+  #inicio { --alto-portada:144px; --tam:170% }
+  #inicio .titulo-portada { font-size:32px; margin-bottom:10px }
   .guia[open] { padding:10px 14px; gap:7px; max-height:96dvh; margin-top:2dvh }
   .guia-cab h2 { font-size:23px }
   .guia-buscar { padding-block:6px }

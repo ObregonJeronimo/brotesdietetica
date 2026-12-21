@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 21/12/2026 · Solo local · Portadas de la tienda (etapa 1)
+
+- En Editor Web → Administrar portadas se pueden subir fotos, definir ALT, ajustar el encuadre, cambiar textos y botón, ordenar, activar, programar por día de Córdoba y recuperar las tres bolsas. Foto y ALT de celular opcionales. Rotación automática opcional cada 7 segundos.
+- Al guardar se controla la revisión y se modifica solo el campo `portadas` de `config/siteContent`. Las portadas ocultas o programadas siguen siendo datos públicos. Se conservaron los 32 campos anteriores en demo-brotes y al eliminar una portada de prueba se retiraron sus dos archivos del emulador.
+- Sandbox con portada original, fotos de 268 y 8 KB, dos textos alternativos, validación de ALT y fechas, programación futura, reordenamiento, guardado, recarga, botón a Frutos secos, pausa y navegación. Se corrigió el salto de las categorías al cambiar de foto. Vistas a 320, 390, 820 y 1366 px sin errores de consola. Sin prueba táctil en teléfono físico.
+- Sintaxis, check, build y 5.377 pruebas en 111 suites sin fallas, incluidas 21 de portadas. Vistas y emuladores cerrados, puertos libres. Sin push, despliegues, cambios de reglas ni escrituras en producción. Etapa 2 para decidir después. Se descartó la etapa 3.
+
 ### 16/12/2026 · Publicado y verificado · Pago por hora en Perfiles
 
 - Alta y edición muestran el valor por hora, limitan los centavos a dos cifras y aplican el formato argentino al salir. Un ingreso rechazado avisa y bloquea el guardado hasta corregirlo. Sin cambios en el cálculo ni en Firebase de producción.

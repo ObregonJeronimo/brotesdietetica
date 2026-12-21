@@ -458,11 +458,13 @@ revisarEstiloEnLinea(html, problemas);
    contra el CSS de admin.html. Se pasa SOLO el modulo como texto que usa, para no
    volver a reportar lo que ya se reporto arriba. */
 ['admin-caja.js', 'admin-alertas.js', 'admin-dialogo.js', 'admin-stats.js',
- 'admin-lector.js', 'admin-admins.js', 'admin-perfiles.js', 'admin-pagination.js', 'admin-atajos.js', 'admin-depuracion.js', 'admin-selector.js', 'admin-costos.js', 'admin-variantes.js', 'admin-escalas.js', 'admin-stock.js', 'admin-inicio.js', 'admin-listas-pedido.js', 'admin-clientes.js', 'admin-viandas.js', 'admin-reporte-costos.js', 'admin-letra.js', 'admin-colores.js', 'admin-lista-precios.js', 'admin-precio-ficha.js', 'admin-presupuesto.js']
+ 'admin-lector.js', 'admin-admins.js', 'admin-portadas.js', 'admin-perfiles.js', 'admin-pagination.js', 'admin-atajos.js', 'admin-depuracion.js', 'admin-selector.js', 'admin-costos.js', 'admin-variantes.js', 'admin-escalas.js', 'admin-stock.js', 'admin-inicio.js', 'admin-listas-pedido.js', 'admin-clientes.js', 'admin-viandas.js', 'admin-reporte-costos.js', 'admin-letra.js', 'admin-colores.js', 'admin-lista-precios.js', 'admin-precio-ficha.js', 'admin-presupuesto.js']
   .forEach((f) => {
     const ruta = path.join(__dirname, f);
     if (!fs.existsSync(ruta)) return;
-    problemas.push(...revisarCss(f, fs.readFileSync(ruta, 'utf8'), CSS_ADMIN, JS_PANEL));
+    // La vista previa de portadas usa los estilos de la tienda dentro de su iframe.
+    const cssModulo = f === 'admin-portadas.js' ? cssDe(html, ['tienda/vista.css']) : CSS_ADMIN;
+    problemas.push(...revisarCss(f, fs.readFileSync(ruta, 'utf8'), cssModulo, JS_PANEL));
   });
 
 /* app.js es el que define los ganchos de TODA la tienda, no solo de index.html:
@@ -487,7 +489,9 @@ if (fs.existsSync(idx)) {
   const cssTienda = cssDe(htmlIdx, ['styles.css', 'toolbar.css', 'footer-dev.css', 'tienda/vista.css']);
   const vista = fs.readFileSync(path.join(__dirname, 'tienda/vista.js'), 'utf8');
   new vm.Script(vista, { filename: 'tienda/vista.js' });
-  const jsTienda = htmlIdx + '\n' + vista + '\n' +
+  const portadas = fs.readFileSync(path.join(__dirname, 'tienda/portadas.js'), 'utf8');
+  new vm.Script(portadas, { filename: 'tienda/portadas.js' });
+  const jsTienda = portadas + htmlIdx + '\n' + vista + '\n' +
     (fs.existsSync(path.join(__dirname, 'app.js')) ? fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8') : '');
   problemas.push(...revisarCss('index.html', htmlIdx, cssTienda, jsTienda));
   const appjs = path.join(__dirname, 'app.js');

@@ -758,7 +758,7 @@ producción (de los "gramajes" viejos).
 21. **Proveedores y personal** (§5.23 y §5.24) publicados el 16/12 en 639f7e5 con reglas verificadas.
     Recargar todas las pestañas antes de crear perfiles. Thiago habilitará al encargado con su Google personal.
     La tienda adaptable usa tienda/vista.css y tienda/vista.js tanto en producción como en /sandbox/index.
-    No requiere parámetros. Pendiente poder cambiar la nueva portada desde el Editor Web.
+    No requiere parámetros. El 21/12/2026 quedó local la edición desde Editor Web → Administrar portadas (admin-portadas.js y tienda/portadas.js). Usa el campo público config/siteContent.portadas y fotos de site/portadas. Si falta configuración o no hay portadas vigentes, se mantienen las tres bolsas.
 
 ### 7.2 Pendientes anotados en `PENDIENTE.md` §M (del 25/09)
 
