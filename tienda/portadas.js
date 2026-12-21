@@ -54,10 +54,11 @@ const Portadas = (() => {
     const picture = crear('picture','foto-portada');
     const img = crear('img','');
     const movil = p.movil && (borrador || fotoValida(p.movil));
-    if (movil) {
+    // La foto específica del comercio tiene prioridad sobre la versión liviana de las tres bolsas.
+    if (movil || p.imagen === foto) {
       const src = crear('source','');
       src.media = '(max-width:700px)';
-      src.srcset = p.movil;
+      src.srcset = movil ? p.movil : '/tienda/portada-celular.webp';
       picture.append(src);
     }
     picture.classList.toggle('foto-original',p.imagen === foto);
@@ -66,8 +67,9 @@ const Portadas = (() => {
     picture.style.setProperty('--foco', porcentaje(p.x)+' '+porcentaje(p.y));
     picture.style.setProperty('--foco-movil', movil ? porcentaje(p.mx)+' '+porcentaje(p.my) : 'var(--foco)');
     img.fetchPriority = 'high';
+    img.decoding = 'async';
     const actualizarAlt = () => {
-      img.alt = p.decorativa ? '' : (picture.querySelector('source') && doc.defaultView.matchMedia('(max-width:700px)').matches && p.altMovil) || p.alt || '';
+      img.alt = p.decorativa ? '' : (movil && picture.querySelector('source') && doc.defaultView.matchMedia('(max-width:700px)').matches && p.altMovil) || p.alt || '';
     };
     img.onload = actualizarAlt;
     actualizarAlt();

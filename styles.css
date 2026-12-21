@@ -337,7 +337,7 @@ img { max-width: 100%; height: auto; }
 .feature-icon.speed { background: rgba(var(--brand-mostaza-rgb), 0.20); color: var(--color-secondary-dark); }
 .feature-icon.trust { background: rgba(var(--brand-crudo-rgb), 0.95); color: var(--color-primary); }
 .feature-icon.natural { background: rgba(var(--brand-verde-rgb), 0.16); color: var(--color-success); }
-.feature-card h4 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+.feature-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
 .feature-card p { font-size: 0.9rem; color: var(--color-text-light); margin: 0; }
 
 /* === PRODUCTOS === */
@@ -441,7 +441,7 @@ img { max-width: 100%; height: auto; }
 .pdm-price { font-size: 1.5rem; font-weight: 700; color: var(--color-primary); }
 .pdm-stock-tag { background: var(--color-danger); color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 500; }
 .pdm-section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ece6d8; }
-.pdm-section h4 { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--color-text); margin: 0 0 0.5rem; }
+.pdm-section h3 { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--color-text); margin: 0 0 0.5rem; }
 .pdm-section p, .pdm-nutritional { font-size: 0.92rem; color: var(--color-text-light); line-height: 1.6; margin: 0; }
 .pdm-nutritional { background: #f5f0e5; padding: 0.85rem 1rem; border-radius: 10px; font-family: 'Courier New', monospace; font-size: 0.85rem; }
 .pdm-no-info { color: var(--color-text-light); font-style: italic; font-size: 0.88rem; }

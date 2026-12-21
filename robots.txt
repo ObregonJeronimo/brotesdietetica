@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://brotesdietetica.vercel.app/sitemap.xml

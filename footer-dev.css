@@ -57,7 +57,7 @@
 .chat-float-box { display:none; position:absolute; bottom:70px; right:0; width:340px; background:white; border-radius:16px; box-shadow:0 8px 40px rgba(0,0,0,0.2); overflow:hidden; animation:chatIn 0.3s ease; }
 .chat-float-box.show { display:block; }
 .chat-float-header { background:var(--color-primary); color:white; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; }
-.chat-float-header h4 { font-size:0.95rem; margin:0; display:flex; align-items:center; gap:0.5rem; font-family:var(--font-body); font-weight:600; color:white; }
+.chat-float-header strong { line-height:1.3; font-size:0.95rem; margin:0; display:flex; align-items:center; gap:0.5rem; font-family:var(--font-body); font-weight:600; color:white; }
 .chat-float-header button { background:none; border:none; color:rgba(255,255,255,0.7); font-size:1.1rem; cursor:pointer; }
 .chat-float-header button:hover { color:white; }
 .chat-float-body { padding:1.25rem; }

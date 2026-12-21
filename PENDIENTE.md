@@ -109,6 +109,14 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 21/12/2026 · Solo local · SEO de la tienda (etapa 2, puntos 1 a 3)
+
+- Títulos, descripciones de retiro, enlaces canónicos y vistas previas para inicio, mayoristas y políticas. Sitemap y robots con el dominio de Vercel. Reseñas con noindex y control de las cabeceras existentes de admin, seed y setup. Jerarquía de títulos y portada WebP móvil de 115.996 bytes (original de 367.030), con prioridad para la foto de celular del Editor Web.
+- Datos estructurados GroceryStore con dirección confirmada por Thiago (Manuel de Falla 6924), mapa, horarios del sitio, logo, foto, Instagram y teléfono del Editor Web. Al cambiar el dominio, revisar las tres páginas, robots, sitemap y pruebas. Quedan fuera panel SEO, Search Console y cambios en la ficha externa de Maps.
+- Riesgo previo para revisar aparte. Si no carga siteContent y no hay caché, el contacto de respaldo de la tienda sigue terminado en 2770 y el actual en 4851. Sin incidentes comprobados. No se cambió el destino de pedidos.
+- Sintaxis, check, build, minificados, XML, 5.405 pruebas en 112 suites con 0 fallas (28 de SEO). En demo-brotes a 390, 820 y 1366 px se revisaron portada y títulos. Almendras 250 g, una unidad a $4.200, retiro por $4.200 en la dirección correcta, sin confirmar el pedido. Mayoristas y políticas en bancos temporales conectados al emulador. Reseña sin enlace válido. Sin errores de consola. Se retiraron los bancos y se cerró el sandbox sin puertos ni procesos pendientes.
+- Sin push ni cambios en producción. Falta comprobar la publicación y las vistas previas externas cuando Thiago autorice subirlo.
+
 ### 21/12/2026 · Solo local · Portadas de la tienda (etapa 1)
 
 - En Editor Web → Administrar portadas se pueden subir fotos, definir ALT, ajustar el encuadre, cambiar textos y botón, ordenar, activar, programar por día de Córdoba y recuperar las tres bolsas. Foto y ALT de celular opcionales. Rotación automática opcional cada 7 segundos.

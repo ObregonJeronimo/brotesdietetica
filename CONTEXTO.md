@@ -748,7 +748,7 @@ producción (de los "gramajes" viejos).
     ella con el ojito (Thiago, 27/11): no se escribe en producción.
 
 18. **La tienda con otra cara** (§5.21, subida el 11/12): avisarle a la clienta (+F5). Promociones
-    hoy sale vacía (ningún producto con % de oferta). El 6924 está solo en el mapa: si se confirma, ofrecer ponerlo en el resto.
+    hoy sale vacía (ningún producto con % de oferta). Thiago confirmó Manuel de Falla 6924 el 21/12. Quedó en local en la configuración compartida, el retiro, las políticas y los datos estructurados de inicio. Al pasar de Vercel al dominio propio, actualizar los enlaces canónicos, vistas previas, datos estructurados, robots.txt, sitemap.xml y pruebas/t-seo.js.
 
 19. **El presupuesto en PDF** (§5.22, subido el 11/12): avisarle a la clienta (+F5).
 

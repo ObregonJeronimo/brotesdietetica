@@ -16,7 +16,7 @@ const NEGOCIO = {
   nombre: 'Brotes Dietética',
   nombreCorto: 'Brotes',
   tagline: 'Tu dietética de confianza',
-  descripcion: 'Productos naturales y de calidad a la puerta de tu casa.',
+  descripcion: 'Productos naturales con retiro en Rivera Indarte, Córdoba.',
 
   /* --- Contacto ---------------------------------------------------------- */
   /* Formato internacional sin + ni espacios: así lo necesita wa.me */
@@ -30,13 +30,13 @@ const NEGOCIO = {
   instagramUrl: 'https://instagram.com/brotesdietetica',
 
   /* --- Ubicación y logística -------------------------------------------- */
-  direccion: 'Manuel de Falla',
-  direccionCompleta: 'Manuel de Falla, X5021 Córdoba',
+  direccion: 'Manuel de Falla 6924',
+  direccionCompleta: 'Manuel de Falla 6924, X5021 Córdoba',
   ciudad: 'Córdoba',
   provincia: 'Córdoba',
   pais: 'Argentina',
   codigoPostal: 'X5021',
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Manuel+de+Falla%2C+X5021+C%C3%B3rdoba',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Manuel+de+Falla+6924%2C+X5021+C%C3%B3rdoba',
   /* La seccion "Encontranos aca" de la tienda (09/12/2026), con el numero de la calle para que
      el pin caiga en el local. El mapa (iframe de index.html) lleva la misma direccion. */
   mapaDireccion: 'Manuel de Falla 6924',
@@ -242,6 +242,15 @@ NEGOCIO.aplicarContenidoDelPanel = function () {
       }
 
       NEGOCIO.hidratarDOM();
+      // La ficha del inicio sigue los contactos públicos del Editor Web, sin otra lectura.
+      const ficha = document.getElementById('datosLocal');
+      if (ficha) {
+        const datos = JSON.parse(ficha.textContent);
+        if (wa.length >= 8) datos.telephone = '+' + wa;
+        if (ig && /^https:\/\/(?:www\.)?instagram\.com\//i.test(NEGOCIO.instagramUrl))
+          datos.sameAs = [NEGOCIO.instagramUrl];
+        ficha.textContent = JSON.stringify(datos);
+      }
       return true;
     })
     .catch(() => false);
