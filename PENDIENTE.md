@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 21/12/2026 · Publicado y verificado · Portadas y SEO
+
+- Tras el cierre confirmado por Thiago se subieron a main b555725, 3c12c4f y e73fbc5. GitHub confirmó e73fbc5. Los dos registros locales de abajo describen lo probado antes de esta publicación.
+- Sintaxis de 10 scripts, check, build sin diferencias y 5.405 pruebas en 112 suites sin fallas. Vercel devolvió HTTP 200 y contenido coincidente con el commit en los 20 archivos públicos modificados, incluido el editor, la portada móvil, robots y el mapa del sitio.
+- Producción en modo lectura. La tienda mostró 527 productos, 29 categorías, Manuel de Falla 6924 y el teléfono terminado en 4851. Portada de 1440 px en celular y de 2172 px en tablet y escritorio. Mayoristas, políticas y pantalla de ingreso correctas. Sin errores de consola, solo el aviso previo de persistencia de Firestore. Sin iniciar sesión, enviar pedidos, cambiar datos ni desplegar Firebase. El guardado de portadas se probó únicamente en demo-brotes.
+- Pendientes previos. El número de respaldo termina en 2770. El posicionamiento y las vistas previas de terceros no se verificaron. Los puertos del sandbox quedaron libres.
+
 ### 21/12/2026 · Solo local · SEO de la tienda (etapa 2, puntos 1 a 3)
 
 - Títulos, descripciones de retiro, enlaces canónicos y vistas previas para inicio, mayoristas y políticas. Sitemap y robots con el dominio de Vercel. Reseñas con noindex y control de las cabeceras existentes de admin, seed y setup. Jerarquía de títulos y portada WebP móvil de 115.996 bytes (original de 367.030), con prioridad para la foto de celular del Editor Web.
