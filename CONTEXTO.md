@@ -665,6 +665,12 @@ producción (de los "gramajes" viejos).
   Córdoba y se cuenta una sola vez el tramo compartido por persona. La tarifa de la primera apertura se aplica
   hasta que cierre. Se redondea una vez al mes por persona. No se mueve plata.
 
+### 5.25 Catálogo de la tienda · 28/12/2026 · etapa 1 local
+
+- En `tienda/vista.css` la grilla muestra 2 productos hasta 768 px, 3 de 769 a 1649 px y 4 desde 1650 px.
+  El botón marrón permite agregar y el verde oliva muestra las cantidades. Se mantienen las 12 tarjetas por página.
+  La etapa 1 deja pendientes el mapa, el pie y WhatsApp. Ver pruebas en `PENDIENTE.md` del 28/12.
+
 ## 6. Decisiones ya tomadas (no volver a discutirlas)
 
 - **Sin stock suficiente se puede vender, con aviso**, y el negativo **aparece** en el Centro de

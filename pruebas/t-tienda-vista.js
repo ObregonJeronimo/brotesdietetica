@@ -49,6 +49,24 @@ prueba('la llegada del stock habilita el + sin cambiar el precio ni la cantidad'
 escenario.productos[0].stock=1;
 alLlegar();
 prueba('se respeta el límite de stock',html.includes(' disabled'));
+// La hoja de la tienda se carga después de toolbar.css. Esa hoja también fija dos
+// columnas en el teléfono, por eso se verifica además la grilla móvil explícita.
+const columnas = [...css.matchAll(/@media\((min|max)-width:(\d+)px\)\s*\{\s*#productos\s*\{\s*--cols:(\d+)/g)];
+const porFila = ancho => columnas.reduce((n,[,modo,limite,cant]) =>
+  (modo==='min' ? ancho>=+limite : ancho<=+limite) ? +cant : n, 3);
+prueba('se conserva la grilla flexible y el ancho mínimo cero',
+  css.includes('repeat(var(--cols,3),minmax(0,1fr))') && css.includes('repeat(2,minmax(0,1fr))!important'));
+prueba('dos tarjetas en celular y tablet vertical, tres en notebook y hasta cuatro en escritorio',
+  [320,390,768,820,1024,1366,1600,1650,1920,2560].map(porFila).join()==='2,2,2,3,3,3,3,4,4,4');
+prueba('la foto entra entera y el nombre se puede partir',
+  /#productos \.product-image img\s*\{[^}]*object-fit:contain/.test(css) &&
+  /#productos \.product-info\s*\{[^}]*overflow-wrap:anywhere/.test(css));
+prueba('el hover no enmascara una compra ni habilita visualmente un agotado',
+  css.includes('.pdm-add-btn):hover:not(:disabled,.added)') &&
+  css.includes('.pdm-add-btn).added { background:var(--brand-verde)') &&
+  css.includes('.pdm-add-btn,.gramaje-btn):disabled'));
+prueba('el precio por kilo mantiene junta la unidad y la ficha permite acomodar una oferta',
+  css.includes('.precio-por-kilo { display:inline-block') && css.includes('.pdm-price-row { flex-wrap:wrap'));
 prueba('el menú deja desplazarse con muy poca altura',/\.navbar-collapse\.show\s*\{[^}]*100dvh[^}]*overflow-y:auto/.test(css));
 prueba('filtros de tablet en una sola fila',/@media\(max-width:991\.98px\)\s*\{[^@]*#productos \.category-filters,[^{]*\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/.test(css));
 prueba('el selector de gramos queda accesible en horizontal',/div:has\(> \.pgt-total\)\s*\{[^}]*100dvh[^}]*overflow-y:auto/.test(css));

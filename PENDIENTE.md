@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 28/12/2026 · Solo local · Etapa 1 del catálogo de Santi
+
+- En tienda/vista.css, 2 columnas hasta 768 px, 3 hasta 1649 px y 4 desde 1650 px. Más espacio para fotos, menú, filtros, descripción y precios. Agregar marrón, cantidades verde oliva y agotados en beige. En anchos de hasta 1080 px el carrito conserva ícono y contador para que se lea el buscador.
+- Sintaxis, npm run check y 5.431 pruebas de 113 suites sin fallas, incluidas 33 de t-tienda-vista.js. La hoja se sirve directamente. Sin cambios de minificados ni lógica de compra.
+- En /sandbox/index con configuración pública y 29 categorías de muestra, 19 anchos entre 320 y 2560 px sin desborde de página ni errores de consola. Menú, promociones, búsqueda, orden, Frutos secos → Almendras, detalle, Avena sin stock y tope de 2 almendras ($8.400). Al quitar una quedaron $4.200, más semillas con 15 % de descuento ($2.380) y 250 g de castañas a $28.000/kg ($7.000), total $13.580. Se vació el carrito de prueba sin enviar pedido. Sesión, pestañas y sandbox cerrados, puertos libres.
+- Pendiente de revisión de Thiago. Fondo, mapa, pie y WhatsApp siguen igual. Sin push, despliegue ni escrituras en producción.
+
 ### 28/12/2026 · Publicado y verificado · Foto principal de los productos
 
 - Thiago pidió publicar con el local en actividad en esta ocasión. Se subieron b1f0e84 y 84ed34a a main. GitHub confirmó la revisión y Vercel sirvió los cuatro archivos públicos modificados y el inicio con HTTP 200 y contenido idéntico al commit.
