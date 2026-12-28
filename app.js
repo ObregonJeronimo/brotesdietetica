@@ -147,7 +147,7 @@ async function loadProductsFromFirebase(retries) {
             snap = await db.collection('productos').get();
             try { localStorage.setItem('brotes_cat_ts', String(Date.now())); } catch (e) {}
         }
-        productos = snap.docs.map(d => { const r=d.data(); return { id:d.id, nombre:r.nombre||'', nombreMostrado:r.nombreMostrado||null, gramaje:r.gramaje||null, precio:_precioBaseTienda(r), cajaCerrada:r.cajaCerrada===true&&r.tipoVenta!=='peso', descuento:Math.min(100,Math.max(0,r.descuento||0)), stock:r.stock||0, categoria:r.categoria||'', subcategoria:r.subcategoria||null, imagen:r.imagen||null, descripcion:r.descripcion||r.nombre||'', popular:r.popular||false, oculto:r.oculto===true, depurado:r.depurado===true, valoresNutricionales:r.valoresNutricionales||'', imagenesExtra:r.imagenesExtra||[],
+        productos = snap.docs.map(d => { const r=d.data(); const fotos=NEGOCIO.fotosDeCatalogo(r); return { id:d.id, nombre:r.nombre||'', nombreMostrado:r.nombreMostrado||null, gramaje:r.gramaje||null, precio:_precioBaseTienda(r), cajaCerrada:r.cajaCerrada===true&&r.tipoVenta!=='peso', descuento:Math.min(100,Math.max(0,r.descuento||0)), stock:r.stock||0, categoria:r.categoria||'', subcategoria:r.subcategoria||null, imagen:fotos[0]||null, descripcion:r.descripcion||r.nombre||'', popular:r.popular||false, oculto:r.oculto===true, depurado:r.depurado===true, valoresNutricionales:r.valoresNutricionales||'', imagenesExtra:fotos.slice(1),
             /* gramajePadreId lo escribe el panel al asociar un gramaje, pero aca no se copiaba:
                p.gramajePadreId quedaba undefined siempre, asi que el filtro de aplicarFiltros no
                excluia al hijo (dos tarjetas de almendras en la grilla, una de 250g y otra de 1kg)
@@ -171,7 +171,7 @@ async function loadProductsFromFirebase(retries) {
         if(productos.length){
             carrito=carrito.filter(item=>{const sigue=productos.some(p=>p.id===item.id);if(!sigue){_fuera.push(item.nombre||'un producto');carritoActualizado=true;}return sigue;});
         }
-        carrito=carrito.map(item=>{const prod=productos.find(p=>p.id===item.id);if(prod){const pf=precioFinal(prod);if(pf!==item.precio){carritoActualizado=true;return{...item,precio:pf,nombre:prod.nombreMostrado||prod.nombre};}}return item;});
+        carrito=carrito.map(item=>{const prod=productos.find(p=>p.id===item.id);if(prod){const pf=precioFinal(prod);if(pf!==item.precio){carritoActualizado=true;return{...item,precio:pf,nombre:prod.nombreMostrado||prod.nombre,imagen:prod.imagen};}if((item.imagen||null)!==prod.imagen){carritoActualizado=true;return{...item,imagen:prod.imagen};}}return item;});
         /* El precio de arriba es el de la bolsa de cada linea; la de un granel con
            escalas se vuelve a calcular entera (y junta las que vengan separadas). */
         if(_normalizarGranelCarrito())carritoActualizado=true;

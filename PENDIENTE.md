@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 28/12/2026 · Solo local · Foto principal de los productos
+
+- Santi informó el caso de las Pepas. Lectura pública de Pepas La Francia Membrillo, Batata Y Algarroba con default-product.svg en imagen y dos WebP diferentes en imagenesExtra. Ambas respondieron HTTP 206 a la consulta parcial. Entre los 427 productos con ese mismo marcador, dos visibles sin padre tenían fotos adicionales de Storage.
+- La tienda y el panel reconocen la primera imagen real, sin migración. La ficha permite elegir «Usar como principal», conserva las otras y promueve la siguiente al quitar la primera. El carrito se actualiza al cargar el catálogo. Se mantiene la protección de Storage y se reintenta una vez con el permiso actualizado ante un rechazo.
+- En demo-brotes se probaron Pepas La Francia y Pepas Almendra de muestra. Tarjeta, detalle, carrito, alta, reordenamiento antes y después de guardar, borrado de principal y reapertura. Precio $1.500, costo $1.000 y 20 unidades sin cambios en ambas. El primer ingreso simulado necesitó renovar la sesión para subir fotos. Se probó el reintento posterior con permisos simulados y las cargas normales en el navegador.
+- Sintaxis, check, build y 5.426 pruebas de 113 suites sin fallas, incluidas 21 nuevas. Sandbox cerrado y puertos libres. Sin push, sin escrituras en producción y sin cambios de reglas.
+
 ### 21/12/2026 · Publicado y verificado · Portadas y SEO
 
 - Tras el cierre confirmado por Thiago se subieron a main b555725, 3c12c4f y e73fbc5. GitHub confirmó e73fbc5. Los dos registros locales de abajo describen lo probado antes de esta publicación.

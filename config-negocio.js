@@ -87,6 +87,16 @@ const NEGOCIO = {
   mailDuenio: 'jeroobregon03@gmail.com',
 };
 
+/* En los productos antiguos la foto genérica está guardada como si fuera una
+   principal. El panel y la tienda usan la primera foto real sin migrar datos. */
+NEGOCIO.fotosDeCatalogo = function (p) {
+  const extras = Array.isArray(p.imagenesExtra) ? p.imagenesExtra : String(p.imagenesExtra || '').split('\n');
+  const fotos = [p.imagen, ...extras]
+    .map(url => typeof url === 'string' ? url.trim() : '')
+    .filter(url => url && !/(?:^|\/)(?:default-product|sin-foto-tienda)\.svg(?:[?#]|$)/i.test(url));
+  return [...new Set(fotos)];
+};
+
 /* Helpers para armar links de WhatsApp sin repetir el número por todo el código */
 NEGOCIO.waLink = function (texto) {
   const base = 'https://wa.me/' + NEGOCIO.whatsapp;

@@ -1948,8 +1948,9 @@ html[data-letra] input[style^="width:120px"]{width:7.5rem!important}
     <div id="prodCarouselTrack" style="display:flex;gap:0.5rem;flex:1;overflow:hidden;justify-content:center"></div>
     <button type="button" onclick="prodCarouselNav(1)" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-main);border-radius:8px;padding:0.4rem 0.6rem;cursor:pointer;flex-shrink:0"><i class="bi bi-chevron-right"></i></button>
   </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.5rem">
-    <div style="display:flex;gap:0.5rem">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+      <button type="button" id="elegirPrincipal" class="btn btn-primary btn-sm" style="width:auto;font-size:0.75rem;display:none" onclick="elegirFotoPrincipal()">Usar como principal</button>
       <button type="button" class="btn btn-secondary btn-sm" style="width:auto;font-size:0.75rem" onclick="document.getElementById('imgFileInput').click()"><i class="bi bi-cloud-arrow-up"></i> Subir imagen</button>
       <button type="button" id="imgDownloadBtn" class="btn btn-secondary btn-sm" style="width:auto;display:none;font-size:0.75rem" onclick="downloadProductImage(event)"><i class="bi bi-download"></i> Descargar</button>
     </div>
@@ -2971,7 +2972,7 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
             return (listasData || []).find(l => l && l.pdfSemanal === true) || null;
         }
         async function loadProducts(){try{await loadCategorias();const snap=await db.collection('productos').get();allProducts=snap.docs.map(d=>{const r=d.data();return{id:d.id,...r,porcentajeMayorista:r.porcentajeMayorista||0,precioMayorista:r.precioMayorista||0};});filterTable();updateStats();updateCategoryFilter();renderStockList();renderListaFilterSelect();if(typeof depuracionRefrescar==='function')depuracionRefrescar();/* Los contadores de las pastillas de proveedores cuentan allProducts. loadListas y loadProducts corren en paralelo al abrir el panel, y loadListas -mas rapido, son pocas listas- dibuja el panel ANTES de que estos productos lleguen: quedaban todos en 0 hasta hacer un clic. Se redibuja aca, con los productos ya cargados. */if(typeof renderListasPanel==='function'&&listasData.length)renderListasPanel();}catch(e){console.error(e);showAdminToast('Error al cargar','error');}}
-        function renderTable(prods){const tb=document.getElementById('productsTableBody');const thr=getLowStockThreshold();if(!prods.length){tb.innerHTML='<tr><td colspan="10"><div class="empty-state"><i class="bi bi-box-seam"></i><p>Sin productos</p></div></td></tr>';return;}tb.innerHTML=prods.map(p=>{let sc='stock-ok',sv=p.stock||0;if(sv===0)sc='stock-out';else if(esStockBajo(p))sc='stock-low';const img=p.imagen||'img/default-product.svg';const sub=p.subcategoria?' / '+esc(p.subcategoria):'';const sn=(p.nombre||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');const costo=p.costo||0;const pct=p.porcentaje||0;const precio=p.precio||0;const star=p.popular?'bi-star-fill':'bi-star';const starColor=p.popular?'color:#e6a23c':'';const oculto=p.oculto===true;const eyeIcon=oculto?'bi-eye-slash-fill':'bi-eye';const eyeColor=oculto?'color:#f56c6c':'';const eyeTitle=oculto?'Oculto del catalogo (click para mostrar)':'Visible en catalogo (click para ocultar)';const rowStyle=oculto?' style="opacity:0.55"':'';const hiddenTag=oculto?' <span style="font-size:0.68rem;background:#5a2d2d;color:#f56c6c;padding:1px 6px;border-radius:3px;margin-left:4px;vertical-align:middle">OCULTO</span>':'';return'<tr'+rowStyle+'><td><img src="'+esc(img)+'" class="product-img-cell product-img-zoom" onclick="verImagen(\''+esc(img)+'\',\''+esc((p.nombreMostrado||p.nombre||'').replace(/'/g,"")) +'\')" title="Ver la imagen en grande" onerror="this.src=\'img/default-product.svg\'"></td><td style="font-family:var(--mono);font-size:0.82rem;color:var(--text-dim);white-space:nowrap">'+esc(p.codigo||'\u2014')+'</td><td><strong>'+esc(p.nombre||'\u2014')+'</strong>'+hiddenTag+(p.__grupo&&typeof chipPresentacionesHtml==='function'?chipPresentacionesHtml(p):'')+'</td><td><span class="cat-badge">'+esc(p.categoria||'\u2014')+sub+'</span></td><td class="price-cell" style="color:var(--text-dim);font-size:0.82rem">$'+costo.toLocaleString('es-AR')+'</td><td style="text-align:left;font-size:0.82rem;color:var(--text-dim);font-family:var(--mono)">'+pct+'%</td><td class="price-cell">$'+precio.toLocaleString('es-AR')+'</td><td style="text-align:center">'+((p.descuento||0)>0?'<span style="background:linear-gradient(135deg,#e6a23c,#d97706);color:#fff;font-weight:700;font-size:0.72rem;padding:2px 7px;border-radius:5px">'+(p.descuento||0)+'%</span>':'<span style="color:var(--text-dim);font-size:0.8rem">0%</span>')+'</td><td><span class="stock-badge '+sc+'" title="'+(esPorPeso(p)?'A granel: el stock se lleva en gramos':'Unidades')+'">'+esc(stockTexto(p))+'</span></td><td><div class="actions-cell"><button class="btn-icon" onclick="togglePopular(\''+p.id+'\')" title="Popular" style="'+starColor+'"><i class="bi '+star+'"></i></button><button class="btn-icon" onclick="toggleOculto(\''+p.id+'\')" title="'+eyeTitle+'" style="'+eyeColor+'"><i class="bi '+eyeIcon+'"></i></button>'+(p.envasadoPropio?'<button class="btn-icon" onclick="toggleEnvasadoPropio(\''+p.id+'\')" title="Envasado propio (click para desmarcar)" style="color:#a78bfa"><i class="bi bi-bag-check-fill"></i></button>':'<button class="btn-icon" onclick="toggleEnvasadoPropio(\''+p.id+'\')" title="Marcar como envasado propio"><i class="bi bi-bag-check"></i></button>')+(p.__grupo?'<button class="btn-icon" onclick="togglePresentacionesTabla(\''+p.id+'\')" title="Ver las presentaciones" style="color:#8FCBA3"><i class="bi bi-stack"></i></button>':p.gramajePadreId?'<button class="btn-icon" onclick="openGramajeModal(\''+p.id+'\')" title="Gramaje asociado (click para gestionar)" style="color:#4a9eff"><i class="bi bi-stack"></i></button>':'<button class="btn-icon" onclick="openGramajeModal(\''+p.id+'\')" title="Asociar gramajes"><i class="bi bi-stack"></i></button>')+'<button class="btn-icon" onclick="editProduct(\''+p.id+'\')"><i class="bi bi-pencil"></i></button><button class="btn-icon delete" onclick="deleteProduct(\''+p.id+'\',\''+sn+'\')"><i class="bi bi-trash"></i></button></div></td></tr>'+(p.__grupo&&typeof panelPresentacionesHtml==='function'?panelPresentacionesHtml(p):'');}).join('');}        function getLowStockThreshold(){return parseInt(localStorage.getItem('brotesLowStockThr'))||10;}
+        function renderTable(prods){const tb=document.getElementById('productsTableBody');const thr=getLowStockThreshold();if(!prods.length){tb.innerHTML='<tr><td colspan="10"><div class="empty-state"><i class="bi bi-box-seam"></i><p>Sin productos</p></div></td></tr>';return;}tb.innerHTML=prods.map(p=>{let sc='stock-ok',sv=p.stock||0;if(sv===0)sc='stock-out';else if(esStockBajo(p))sc='stock-low';const img=NEGOCIO.fotosDeCatalogo(p)[0]||'img/default-product.svg';const sub=p.subcategoria?' / '+esc(p.subcategoria):'';const sn=(p.nombre||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');const costo=p.costo||0;const pct=p.porcentaje||0;const precio=p.precio||0;const star=p.popular?'bi-star-fill':'bi-star';const starColor=p.popular?'color:#e6a23c':'';const oculto=p.oculto===true;const eyeIcon=oculto?'bi-eye-slash-fill':'bi-eye';const eyeColor=oculto?'color:#f56c6c':'';const eyeTitle=oculto?'Oculto del catalogo (click para mostrar)':'Visible en catalogo (click para ocultar)';const rowStyle=oculto?' style="opacity:0.55"':'';const hiddenTag=oculto?' <span style="font-size:0.68rem;background:#5a2d2d;color:#f56c6c;padding:1px 6px;border-radius:3px;margin-left:4px;vertical-align:middle">OCULTO</span>':'';return'<tr'+rowStyle+'><td><img src="'+esc(img)+'" class="product-img-cell product-img-zoom" onclick="verImagen(\''+esc(img)+'\',\''+esc((p.nombreMostrado||p.nombre||'').replace(/'/g,"")) +'\')" title="Ver la imagen en grande" onerror="this.src=\'img/default-product.svg\'"></td><td style="font-family:var(--mono);font-size:0.82rem;color:var(--text-dim);white-space:nowrap">'+esc(p.codigo||'\u2014')+'</td><td><strong>'+esc(p.nombre||'\u2014')+'</strong>'+hiddenTag+(p.__grupo&&typeof chipPresentacionesHtml==='function'?chipPresentacionesHtml(p):'')+'</td><td><span class="cat-badge">'+esc(p.categoria||'\u2014')+sub+'</span></td><td class="price-cell" style="color:var(--text-dim);font-size:0.82rem">$'+costo.toLocaleString('es-AR')+'</td><td style="text-align:left;font-size:0.82rem;color:var(--text-dim);font-family:var(--mono)">'+pct+'%</td><td class="price-cell">$'+precio.toLocaleString('es-AR')+'</td><td style="text-align:center">'+((p.descuento||0)>0?'<span style="background:linear-gradient(135deg,#e6a23c,#d97706);color:#fff;font-weight:700;font-size:0.72rem;padding:2px 7px;border-radius:5px">'+(p.descuento||0)+'%</span>':'<span style="color:var(--text-dim);font-size:0.8rem">0%</span>')+'</td><td><span class="stock-badge '+sc+'" title="'+(esPorPeso(p)?'A granel: el stock se lleva en gramos':'Unidades')+'">'+esc(stockTexto(p))+'</span></td><td><div class="actions-cell"><button class="btn-icon" onclick="togglePopular(\''+p.id+'\')" title="Popular" style="'+starColor+'"><i class="bi '+star+'"></i></button><button class="btn-icon" onclick="toggleOculto(\''+p.id+'\')" title="'+eyeTitle+'" style="'+eyeColor+'"><i class="bi '+eyeIcon+'"></i></button>'+(p.envasadoPropio?'<button class="btn-icon" onclick="toggleEnvasadoPropio(\''+p.id+'\')" title="Envasado propio (click para desmarcar)" style="color:#a78bfa"><i class="bi bi-bag-check-fill"></i></button>':'<button class="btn-icon" onclick="toggleEnvasadoPropio(\''+p.id+'\')" title="Marcar como envasado propio"><i class="bi bi-bag-check"></i></button>')+(p.__grupo?'<button class="btn-icon" onclick="togglePresentacionesTabla(\''+p.id+'\')" title="Ver las presentaciones" style="color:#8FCBA3"><i class="bi bi-stack"></i></button>':p.gramajePadreId?'<button class="btn-icon" onclick="openGramajeModal(\''+p.id+'\')" title="Gramaje asociado (click para gestionar)" style="color:#4a9eff"><i class="bi bi-stack"></i></button>':'<button class="btn-icon" onclick="openGramajeModal(\''+p.id+'\')" title="Asociar gramajes"><i class="bi bi-stack"></i></button>')+'<button class="btn-icon" onclick="editProduct(\''+p.id+'\')"><i class="bi bi-pencil"></i></button><button class="btn-icon delete" onclick="deleteProduct(\''+p.id+'\',\''+sn+'\')"><i class="bi bi-trash"></i></button></div></td></tr>'+(p.__grupo&&typeof panelPresentacionesHtml==='function'?panelPresentacionesHtml(p):'');}).join('');}        function getLowStockThreshold(){return parseInt(localStorage.getItem('brotesLowStockThr'))||10;}
         /* El limite de los que se venden por peso va en GRAMOS, y no puede ser el
            mismo numero que el de los envasados: 10 unidades de algo es poco, pero
            10 gramos de mani no es "poco stock", es nada. Con un solo limite, todo
@@ -3454,7 +3455,7 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
             return '';
         }
 
-        function openModal(id){editingId=id||null;selectedImageFile=null;existingImageUrl=null;_stockAlAbrir=null;document.getElementById('productForm').reset();document.getElementById('pStock').value='0';document.getElementById('pCosto').value='0';if(typeof pintarFechaCosto==='function')pintarFechaCosto(null);document.getElementById('pPorcentaje').value='0';document.getElementById('pPrecio').value='0';if(typeof precioFichaReset==='function')precioFichaReset();_pctMinOriginal=null;const _may=document.getElementById('pPorcentajeMay');if(_may)_may.value='0';const _pMay=document.getElementById('pPrecioMay');if(_pMay)_pMay.value='0';_imgExtraUrls=[];_imgPrincipalUrl=null;_prodCarIdx=0;renderProdCarousel();hideImageSize();if(id){document.getElementById('modalTitle').textContent='Editar Producto';const p=allProducts.find(x=>x.id===id);if(p){document.getElementById('pNombre').value=p.nombre||'';if(document.getElementById('pNombreMostrado'))document.getElementById('pNombreMostrado').value=p.nombreMostrado||'';if(document.getElementById('pGramaje'))document.getElementById('pGramaje').value=p.gramaje||'';if(document.getElementById('pCodigoBarras'))document.getElementById('pCodigoBarras').value=p.codigoBarras||'';if(document.getElementById('pDescuento'))document.getElementById('pDescuento').value=p.descuento||0;document.getElementById('pCosto').value=p.costo||0;if(typeof pintarFechaCosto==='function')pintarFechaCosto(p);document.getElementById('pPorcentaje').value=p.porcentaje||0;_pctMinOriginal=Number(p.porcentaje||0);document.getElementById('pPrecio').value=p.precio||0;if(typeof precioFichaAlAbrir==='function')precioFichaAlAbrir(p);document.getElementById('pStock').value=p.stock||0;_stockAlAbrir=Number(p.stock||0);updateCatSelects();document.getElementById('pCategoria').value=p.categoria||'';updateSubcatSelect();document.getElementById('pSubcategoria').value=p.subcategoria||'';document.getElementById('pDescripcion').value=p.descripcion||'';document.getElementById('pValoresNutricionales').value=p.valoresNutricionales||'';document.getElementById('pPorcentajeMay').value=p.porcentajeMayorista||0;calcPrecioModal();_imgExtraUrls=Array.isArray(p.imagenesExtra)?p.imagenesExtra.filter(Boolean):(p.imagenesExtra?p.imagenesExtra.split('\n').filter(Boolean):[]);_imgPrincipalUrl=p.imagen||null;_prodCarIdx=0;renderProdCarousel();calcPrecioModal();if(p.imagen){existingImageUrl=p.imagen;}}}else{document.getElementById('modalTitle').textContent='Nuevo Producto';updateCatSelects();/* Recalculo con el formulario ya limpio: form.reset() devuelve los inputs a 0 pero no borra el display del bloque 'Precio final cliente' ni el color/title que dejo inline la edicion anterior, asi que al abrir 'Nuevo producto' despues de editar uno con descuento se mostraba el precio final de OTRO producto sobre un formulario vacio. */calcPrecioModal();}updateListaSelect(id?allProducts.find(x=>x.id===id)?.lista||'':'');const _brmw=document.getElementById('recalcMayWrap');if(_brmw)_brmw.style.display='none';document.getElementById('productModal').classList.add('show');}
+        function openModal(id){editingId=id||null;selectedImageFile=null;existingImageUrl=null;_stockAlAbrir=null;document.getElementById('productForm').reset();document.getElementById('pStock').value='0';document.getElementById('pCosto').value='0';if(typeof pintarFechaCosto==='function')pintarFechaCosto(null);document.getElementById('pPorcentaje').value='0';document.getElementById('pPrecio').value='0';if(typeof precioFichaReset==='function')precioFichaReset();_pctMinOriginal=null;const _may=document.getElementById('pPorcentajeMay');if(_may)_may.value='0';const _pMay=document.getElementById('pPrecioMay');if(_pMay)_pMay.value='0';_estadoFotos={pendiente:null,subiendo:0};_imgExtraUrls=[];_imgPrincipalUrl=null;_prodCarIdx=0;renderProdCarousel();hideImageSize();if(id){document.getElementById('modalTitle').textContent='Editar Producto';const p=allProducts.find(x=>x.id===id);if(p){document.getElementById('pNombre').value=p.nombre||'';if(document.getElementById('pNombreMostrado'))document.getElementById('pNombreMostrado').value=p.nombreMostrado||'';if(document.getElementById('pGramaje'))document.getElementById('pGramaje').value=p.gramaje||'';if(document.getElementById('pCodigoBarras'))document.getElementById('pCodigoBarras').value=p.codigoBarras||'';if(document.getElementById('pDescuento'))document.getElementById('pDescuento').value=p.descuento||0;document.getElementById('pCosto').value=p.costo||0;if(typeof pintarFechaCosto==='function')pintarFechaCosto(p);document.getElementById('pPorcentaje').value=p.porcentaje||0;_pctMinOriginal=Number(p.porcentaje||0);document.getElementById('pPrecio').value=p.precio||0;if(typeof precioFichaAlAbrir==='function')precioFichaAlAbrir(p);document.getElementById('pStock').value=p.stock||0;_stockAlAbrir=Number(p.stock||0);updateCatSelects();document.getElementById('pCategoria').value=p.categoria||'';updateSubcatSelect();document.getElementById('pSubcategoria').value=p.subcategoria||'';document.getElementById('pDescripcion').value=p.descripcion||'';document.getElementById('pValoresNutricionales').value=p.valoresNutricionales||'';document.getElementById('pPorcentajeMay').value=p.porcentajeMayorista||0;calcPrecioModal();const fotos=NEGOCIO.fotosDeCatalogo(p);_imgExtraUrls=fotos.slice(1);_imgPrincipalUrl=fotos[0]||null;existingImageUrl=_imgPrincipalUrl||p.imagen||null;_prodCarIdx=0;renderProdCarousel();calcPrecioModal();}}else{document.getElementById('modalTitle').textContent='Nuevo Producto';updateCatSelects();/* Recalculo con el formulario ya limpio: form.reset() devuelve los inputs a 0 pero no borra el display del bloque 'Precio final cliente' ni el color/title que dejo inline la edicion anterior, asi que al abrir 'Nuevo producto' despues de editar uno con descuento se mostraba el precio final de OTRO producto sobre un formulario vacio. */calcPrecioModal();}updateListaSelect(id?allProducts.find(x=>x.id===id)?.lista||'':'');const _brmw=document.getElementById('recalcMayWrap');if(_brmw)_brmw.style.display='none';document.getElementById('productModal').classList.add('show');}
         function downloadProductImage(e){e.preventDefault();e.stopPropagation();if(!existingImageUrl)return;window.open(existingImageUrl,'_blank');}
         function _redondearMayorista(p){return p?Math.ceil(p/50)*50:0;}
         function calcPrecioModal(){/* montoAR, no parseFloat: el campo es de texto y con parseFloat
@@ -3464,7 +3465,7 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
         let _pctMinOriginal=null;
         function _checkRecalcMayBtn(){const btn=document.getElementById('btnRecalcMay');const wrap=document.getElementById('recalcMayWrap');if(!btn)return;const pctActual=parseFloat(document.getElementById('pPorcentaje').value)||0;const pctMayActual=parseFloat(document.getElementById('pPorcentajeMay')?.value)||0;/* Solo si estamos editando, hay un original distinto, y el mayorista tiene valor */if(_pctMinOriginal===null||pctActual===_pctMinOriginal||pctMayActual<=0){if(wrap)wrap.style.display='none';return;}const delta=pctActual-_pctMinOriginal;const nuevoPctMay=Math.max(0,Math.round((pctMayActual+delta)*10)/10);document.getElementById('btnRecalcMayText').textContent=(delta>0?'Subir':'Bajar')+' mayorista a '+nuevoPctMay+'%';btn.dataset.nuevoPct=nuevoPctMay;if(wrap)wrap.style.display='block';}
         function recalcularMayoristaDesdeMinorista(){const btn=document.getElementById('btnRecalcMay');const nuevoPct=parseFloat(btn.dataset.nuevoPct)||0;document.getElementById('pPorcentajeMay').value=nuevoPct;_pctMinOriginal=parseFloat(document.getElementById('pPorcentaje').value)||0;/* actualizar baseline para no re-ofrecer */calcPrecioModal();showAdminToast('% mayorista actualizado a '+nuevoPct+'%','success');}
-        function closeModal(){const _pm=document.getElementById('productModal');_pm.classList.remove('show');/* La ficha se levanta por encima de la venta cuando se abre desde un escaneo: hay que devolverla a su nivel, o queda tapando lo que se abra despues. Y si se cancelo, el producto nuevo no tiene que entrar a ninguna venta. */_pm.style.zIndex='';if(typeof lectorLimpiarDestinoNuevo==='function')lectorLimpiarDestinoNuevo();editingId=null;selectedImageFile=null;hideImageSize();closeSuggestions();}function editProduct(id){openModal(id);}
+        function closeModal(){const _pm=document.getElementById('productModal');_pm.classList.remove('show');/* La ficha se levanta por encima de la venta cuando se abre desde un escaneo: hay que devolverla a su nivel, o queda tapando lo que se abra despues. Y si se cancelo, el producto nuevo no tiene que entrar a ninguna venta. */_pm.style.zIndex='';if(typeof lectorLimpiarDestinoNuevo==='function')lectorLimpiarDestinoNuevo();editingId=null;selectedImageFile=null;_estadoFotos=null;hideImageSize();closeSuggestions();}function editProduct(id){openModal(id);}
 
         function getSuggestions(type){const map={};const catFilter=document.getElementById('pCategoria').value.trim();allProducts.forEach(p=>{if(type==='cat'){if(p.categoria){map[p.categoria]=(map[p.categoria]||0)+1;}}else{if(p.subcategoria&&(!catFilter||p.categoria===catFilter)){map[p.subcategoria]=(map[p.subcategoria]||0)+1;}}});return Object.entries(map).sort((a,b)=>b[1]-a[1]);}
         function showSuggestions(type){const input=document.getElementById(type==='cat'?'pCategoria':'pSubcategoria');const list=document.getElementById(type==='cat'?'suggestCat':'suggestSub');const q=(input.value||'').toLowerCase();const items=getSuggestions(type).filter(([name])=>name.toLowerCase().includes(q));if(!items.length){list.classList.remove('open');return;}list.innerHTML=items.map(([name,count])=>'<div class="suggest-item" onmousedown="pickSuggestion(\''+type+'\',\''+name.replace(/'/g,"\\'")+'\')">'+'<span>'+name+'</span><span class="count">'+count+'</span></div>').join('');list.classList.add('open');}
@@ -3480,12 +3481,21 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
                salio girada o cortada, se corrige y se vuelve a elegir con el mismo nombre. */
             input.value='';
             showImageSize(file);
+            if(_imgPrincipalUrl) return handleImgExtraUploadFile(file);
+            const estado=_estadoFotos;
+            estado.subiendo++;
             const reader=new FileReader();
+            reader.onerror=function(){
+                estado.subiendo--;
+                if(estado===_estadoFotos)showAdminToast('No se pudo leer la imagen','error');
+            };
             reader.onload=function(e){
-                if(!_imgPrincipalUrl&&!existingImageUrl){
+                estado.subiendo--;
+                if(estado!==_estadoFotos)return;
+                if(!_imgPrincipalUrl){
                     /* No hay imagen principal: esta es la nueva principal */
                     selectedImageFile=file;
-                    _imgPrincipalUrl=e.target.result;
+                    _imgPrincipalUrl=estado.pendiente=e.target.result;
                     existingImageUrl=null;
                     _prodCarIdx=0;
                 }else{
@@ -3509,16 +3519,19 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
             input.value='';
         }
         async function handleImgExtraUploadFile(file){
-            if(_imgExtraUrls.length>=20){showAdminToast('Máximo 20 imágenes extras','error');return;}
+            const estado=_estadoFotos;
+            if(_imgExtraUrls.length+estado.subiendo>=20){showAdminToast('Máximo 20 imágenes extras','error');return;}
+            estado.subiendo++;
             try{
                 const url=await uploadImage(file);
-                _imgExtraUrls.push(url);
-                const hidden=document.getElementById('pImagenesExtra');
-                if(hidden)hidden.value=_imgExtraUrls.join('\n');
+                if(estado!==_estadoFotos)return;
+                if(_imgPrincipalUrl)_imgExtraUrls.push(url);
+                else _imgPrincipalUrl=existingImageUrl=url;
                 _prodCarIdx=_getAllProdImgs().length-1;
                 renderProdCarousel();
-                showAdminToast('Imagen extra agregada','success');
-            }catch(e){showAdminToast('Error al subir: '+e.message,'error');}
+                showAdminToast('Imagen agregada','success');
+            }catch(e){if(estado===_estadoFotos)showAdminToast('Error al subir: '+e.message,'error');}
+            finally{estado.subiendo--;}
         }
 
         function verImgExtra(url){if(!url)return;const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out';const img=document.createElement('img');img.src=url;img.style.cssText='max-width:90vw;max-height:90vh;border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,0.5)';ov.appendChild(img);ov.onclick=()=>ov.remove();document.body.appendChild(ov);}
@@ -3532,7 +3545,16 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
             const metadata={contentType:mime,cacheControl:'public,max-age=31536000'};
             try{
                 if(!hayEspacio(compressed.size))throw new Error('Sin espacio disponible');
-                const snapshot=await ref.put(compressed,metadata);
+                // El permiso de un administrador recién habilitado puede llegar después del inicio de sesión.
+                const usuario=auth.currentUser;
+                let snapshot;
+                try{snapshot=await ref.put(compressed,metadata);}
+                catch(e){
+                    if(e.code!=='storage/unauthorized'||!usuario||usuario!==auth.currentUser)throw e;
+                    await usuario.getIdToken(true);
+                    if(usuario!==auth.currentUser)throw e;
+                    snapshot=await ref.put(compressed,metadata);
+                }
                 const url=await snapshot.ref.getDownloadURL();
                 return url;
             }catch(err){
@@ -3577,7 +3599,7 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
                redibuja al abrir y despues solo cuando cambia ese campo. */
             if (typeof refrescarBarrasProducto === 'function') refrescarBarrasProducto();
         };
-        async function saveProduct(e){e.preventDefault();let _destinoDelEscaneo=null;const _listaVal=document.getElementById('pLista')?.value||'';if(!_listaVal){showAdminToast('Seleccioná una lista de proveedor','error');document.getElementById('pLista').focus();return;}
+        async function saveProduct(e){e.preventDefault();if(_estadoFotos?.subiendo){showAdminToast("Esperá a que termine de cargar la foto.","info");return;}let _destinoDelEscaneo=null;const _listaVal=document.getElementById('pLista')?.value||'';if(!_listaVal){showAdminToast('Seleccioná una lista de proveedor','error');document.getElementById('pLista').focus();return;}
             /* Una variante nueva sin su presentacion, o una fila de la tabla de tamanos incompleta (al crear
                Y al editar): ver faltaPresentacionDeVariante en admin-variantes.js. */
             if(typeof faltaPresentacionDeVariante==='function'&&faltaPresentacionDeVariante())return;
@@ -3606,8 +3628,8 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
             if(typeof avisoPrecioFicha==='function'&&!(await avisoPrecioFicha()))return;
             if(typeof avisoGuardarSinGanancia==='function'){const _cSG=montoAR(document.getElementById('pCosto').value)||0;const _pSG=parseFloat(document.getElementById('pPorcentaje').value)||0;const _nSG=(document.getElementById('pNombre')?.value||'').trim();const _oSG=editingId?allProducts.find(x=>x.id===editingId):null;const _filasSG=[{nombre:(document.getElementById('pNombreMostrado')?.value||'').trim()||_nSG,costo:_cSG,precio:(typeof precioFichaFinal==='function'?precioFichaFinal():Math.round(_cSG*(1+_pSG/100))),porcentaje:_pSG,peso:_tipoVentaProd==='peso',antes:_oSG?Number(_oSG.precio||0):0}].concat(typeof filasVarConPrecio==='function'?filasVarConPrecio(_nSG):[]);if(!(await avisoGuardarSinGanancia(_filasSG))){const _pp=document.getElementById('pPorcentaje');if(_pp)_pp.focus();return;}}
             if(_cbCampo)_cbCampo.value=_codBarras;
-            if(document.getElementById('pCodigo'))document.getElementById('pCodigo').value=_codigoProd;const btn=document.getElementById('saveBtn');btn.disabled=true;btn.innerHTML='<i class="bi bi-arrow-repeat spin"></i> Guardando...';try{let _refId=editingId;let imgUrl=existingImageUrl;if(selectedImageFile){btn.innerHTML='<i class="bi bi-arrow-repeat spin"></i> Subiendo imagen...';imgUrl=await uploadImage(selectedImageFile);}const costo=montoAR(document.getElementById('pCosto').value)||0;const porcentaje=parseFloat(document.getElementById('pPorcentaje').value)||0;const precioCalc=(typeof precioFichaFinal==='function')?precioFichaFinal():Math.round(costo*(1+porcentaje/100));const pctMay=parseFloat(document.getElementById('pPorcentajeMay')?.value)||0;/* Con el % mayorista en 0, sin precio mayorista (0): la venta mayorista cobra el de mostrador y avisa, como ya hacian el PDF semanal y la importacion. Antes quedaba el costo redondeado y al mayorista se vendia sin ganar nada (pedido del dueño, 01/10). */const precioMayCalc=(typeof mayoristaFichaFinal==='function')?mayoristaFichaFinal():(pctMay>0?_redondearMayorista(Math.round(costo*(1+pctMay/100))):0);const listaVal=document.getElementById('pLista')?.value||'';const descuentoProd=Math.min(100,Math.max(0,parseInt(document.getElementById('pDescuento')?.value)||0));const nombreMostrado=document.getElementById('pNombreMostrado')?.value.trim()||'';const gramajeProd=document.getElementById('pGramaje')?.value.trim()||'';/* Solo digitos: los lectores a veces mandan basura y un codigo con un espacio invisible al final no vuelve a matchear nunca */
-            const codBarras=(document.getElementById('pCodigoBarras')?.value||'').replace(/[^0-9A-Za-z]/g,'');const data={nombre:document.getElementById('pNombre').value.trim(),nombreMostrado:nombreMostrado||null,gramaje:gramajeProd||null,codigoBarras:codBarras||null,costo:costo,porcentaje:porcentaje,precio:precioCalc,porcentajeMayorista:pctMay,precioMayorista:precioMayCalc,descuento:descuentoProd,stock:parseInt(document.getElementById('pStock').value)||0,categoria:document.getElementById('pCategoria').value.trim(),subcategoria:document.getElementById('pSubcategoria').value.trim()||null,descripcion:document.getElementById('pDescripcion').value.trim(),valoresNutricionales:document.getElementById('pValoresNutricionales').value.trim(),imagenesExtra:_imgExtraUrls.filter(Boolean),imagen:imgUrl||null,lista:listaVal||null,codigo:_codigoProd,tipoVenta:_tipoVentaProd};if(!editingId&&typeof datosDeVarianteNueva==='function')datosDeVarianteNueva(data);if(typeof datosCajaCerrada==='function')datosCajaCerrada(data,editingId);if(typeof datosBolsaProveedor==='function')datosBolsaProveedor(data,editingId);btn.innerHTML='<i class="bi bi-arrow-repeat spin"></i> Guardando datos...';if(editingId){const old=allProducts.find(x=>x.id===editingId);const cambios=[];if(old){if(old.nombre!==data.nombre)cambios.push('nombre: '+old.nombre+' -> '+data.nombre);if(old.precio!==data.precio)cambios.push('precio: $'+old.precio+' -> $'+data.precio);if((old.precioMayorista||0)!==(data.precioMayorista||0))cambios.push('mayorista: $'+(old.precioMayorista||0)+' -> $'+(data.precioMayorista||0));if((old.costo||0)!==data.costo){cambios.push('costo: $'+(old.costo||0)+' -> $'+data.costo);/* La fecha del costo va en la misma escritura: la relectura de abajo (refrescarProductoLocal) ya la trae. Antes la ponia despues registrarCambioDeCosto y el panel la seguia viendo vieja hasta F5 (revision del 01/10). */data.costoActualizadoEn=firebase.firestore.FieldValue.serverTimestamp();}if(old.stock!==data.stock)cambios.push('stock: '+old.stock+' -> '+data.stock);if(old.categoria!==data.categoria)cambios.push('cat: '+old.categoria+' -> '+data.categoria);if(old.subcategoria!==data.subcategoria)cambios.push('subcat: '+(old.subcategoria||'-')+' -> '+(data.subcategoria||'-'));if(old.imagen!==data.imagen)cambios.push('imagen cambiada');}/* Si nadie toco el campo de stock, NO se escribe. Este update mandaba siempre el numero
+            if(document.getElementById('pCodigo'))document.getElementById('pCodigo').value=_codigoProd;const btn=document.getElementById('saveBtn');btn.disabled=true;btn.innerHTML='<i class="bi bi-arrow-repeat spin"></i> Guardando...';try{let _refId=editingId;if(selectedImageFile)btn.innerHTML='<i class="bi bi-arrow-repeat spin"></i> Subiendo imagen...';const fotosGuardadas=await prepararFotosProducto();const costo=montoAR(document.getElementById('pCosto').value)||0;const porcentaje=parseFloat(document.getElementById('pPorcentaje').value)||0;const precioCalc=(typeof precioFichaFinal==='function')?precioFichaFinal():Math.round(costo*(1+porcentaje/100));const pctMay=parseFloat(document.getElementById('pPorcentajeMay')?.value)||0;/* Con el % mayorista en 0, sin precio mayorista (0): la venta mayorista cobra el de mostrador y avisa, como ya hacian el PDF semanal y la importacion. Antes quedaba el costo redondeado y al mayorista se vendia sin ganar nada (pedido del dueño, 01/10). */const precioMayCalc=(typeof mayoristaFichaFinal==='function')?mayoristaFichaFinal():(pctMay>0?_redondearMayorista(Math.round(costo*(1+pctMay/100))):0);const listaVal=document.getElementById('pLista')?.value||'';const descuentoProd=Math.min(100,Math.max(0,parseInt(document.getElementById('pDescuento')?.value)||0));const nombreMostrado=document.getElementById('pNombreMostrado')?.value.trim()||'';const gramajeProd=document.getElementById('pGramaje')?.value.trim()||'';/* Solo digitos: los lectores a veces mandan basura y un codigo con un espacio invisible al final no vuelve a matchear nunca */
+            const codBarras=(document.getElementById('pCodigoBarras')?.value||'').replace(/[^0-9A-Za-z]/g,'');const data={nombre:document.getElementById('pNombre').value.trim(),nombreMostrado:nombreMostrado||null,gramaje:gramajeProd||null,codigoBarras:codBarras||null,costo:costo,porcentaje:porcentaje,precio:precioCalc,porcentajeMayorista:pctMay,precioMayorista:precioMayCalc,descuento:descuentoProd,stock:parseInt(document.getElementById('pStock').value)||0,categoria:document.getElementById('pCategoria').value.trim(),subcategoria:document.getElementById('pSubcategoria').value.trim()||null,descripcion:document.getElementById('pDescripcion').value.trim(),valoresNutricionales:document.getElementById('pValoresNutricionales').value.trim(),imagenesExtra:fotosGuardadas.imagenesExtra,imagen:fotosGuardadas.imagen,lista:listaVal||null,codigo:_codigoProd,tipoVenta:_tipoVentaProd};if(!editingId&&typeof datosDeVarianteNueva==='function')datosDeVarianteNueva(data);if(typeof datosCajaCerrada==='function')datosCajaCerrada(data,editingId);if(typeof datosBolsaProveedor==='function')datosBolsaProveedor(data,editingId);btn.innerHTML='<i class="bi bi-arrow-repeat spin"></i> Guardando datos...';if(editingId){const old=allProducts.find(x=>x.id===editingId);const cambios=[];if(old){if(old.nombre!==data.nombre)cambios.push('nombre: '+old.nombre+' -> '+data.nombre);if(old.precio!==data.precio)cambios.push('precio: $'+old.precio+' -> $'+data.precio);if((old.precioMayorista||0)!==(data.precioMayorista||0))cambios.push('mayorista: $'+(old.precioMayorista||0)+' -> $'+(data.precioMayorista||0));if((old.costo||0)!==data.costo){cambios.push('costo: $'+(old.costo||0)+' -> $'+data.costo);/* La fecha del costo va en la misma escritura: la relectura de abajo (refrescarProductoLocal) ya la trae. Antes la ponia despues registrarCambioDeCosto y el panel la seguia viendo vieja hasta F5 (revision del 01/10). */data.costoActualizadoEn=firebase.firestore.FieldValue.serverTimestamp();}if(old.stock!==data.stock)cambios.push('stock: '+old.stock+' -> '+data.stock);if(old.categoria!==data.categoria)cambios.push('cat: '+old.categoria+' -> '+data.categoria);if(old.subcategoria!==data.subcategoria)cambios.push('subcat: '+(old.subcategoria||'-')+' -> '+(data.subcategoria||'-'));if(old.imagen!==data.imagen)cambios.push('imagen cambiada');}/* Si nadie toco el campo de stock, NO se escribe. Este update mandaba siempre el numero
                absoluto que el formulario habia cargado al abrirse: si el otro admin vendia 12
                unidades mientras este formulario estaba abierto, guardar el producto —aunque
                fuera solo para corregir la descripcion— devolvia el stock al valor viejo y esas
@@ -8904,6 +8926,32 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
         let _imgPrincipalUrl=null;
         let _prodCarIdx=0; /* índice de la imagen que está en el centro */
 
+        let _estadoFotos=null;
+        // La primera foto nueva se sube al guardar, incluso si se movió al carrusel.
+        async function prepararFotosProducto(){
+            const estado=_estadoFotos;
+            const principal=_imgPrincipalUrl||existingImageUrl||null;
+            const extras=_imgExtraUrls.slice();
+            if(!selectedImageFile)return {imagen:principal,imagenesExtra:extras};
+            const pendiente=estado.pendiente;
+            const url=await uploadImage(selectedImageFile);
+            if(estado!==_estadoFotos)throw Error('Cambió el producto mientras se subía la foto.');
+            const guardada=u=>u===pendiente?url:u;
+            return {imagen:guardada(principal),imagenesExtra:extras.map(guardada)};
+        }
+
+        function elegirFotoPrincipal(){
+            const item=_getAllProdImgs()[_prodCarIdx];
+            if(!item||item.principal)return;
+            _imgExtraUrls.splice(_prodCarIdx-1,1);
+            _imgExtraUrls.unshift(_imgPrincipalUrl);
+            _imgPrincipalUrl=item.url;
+            existingImageUrl=item.url===_estadoFotos.pendiente?null:item.url;
+            _prodCarIdx=0;
+            renderProdCarousel();
+            showAdminToast('Guardá el producto para aplicar la nueva foto principal.','info');
+        }
+
         function _getAllProdImgs(){
             const all=[];
             if(_imgPrincipalUrl)all.push({url:_imgPrincipalUrl,principal:true});
@@ -8924,6 +8972,8 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
             if(!track)return;
             const imgs=_getAllProdImgs();
             const total=imgs.length;
+            document.getElementById('elegirPrincipal').style.display=imgs[_prodCarIdx]&&!imgs[_prodCarIdx].principal?'':'none';
+            document.getElementById('pImagenesExtra').value=_imgExtraUrls.filter(u=>u!==_estadoFotos.pendiente).join('\n');
             track.innerHTML='';
             if(!total){
                 /* Sin imágenes: mostrar área de upload */
@@ -8932,7 +8982,7 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
                 uploadPh.innerHTML='<i class="bi bi-cloud-arrow-up" style="font-size:1.5rem"></i><span style="font-size:0.82rem">Subir imagen principal</span>';
                 uploadPh.onclick=function(){document.getElementById('imgFileInput').click();};
                 track.appendChild(uploadPh);
-                if(counter)counter.textContent='0/20';
+                if(counter)counter.textContent='Sin fotos';
                 if(dlBtn)dlBtn.style.display='none';
                 return;
             }
@@ -8969,12 +9019,14 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
                 btnDel.title='Eliminar';
                 btnDel.onclick=function(e){
                     e.stopPropagation();e.preventDefault();
+                    if(item.url===_estadoFotos.pendiente){
+                        selectedImageFile=null;_estadoFotos.pendiente=null;hideImageSize();
+                    }
                     if(item.principal){
-                        _imgPrincipalUrl=null;existingImageUrl=null;selectedImageFile=null;
+                        _imgPrincipalUrl=_imgExtraUrls.shift()||null;
+                        existingImageUrl=_imgPrincipalUrl===_estadoFotos.pendiente?null:_imgPrincipalUrl;
                     }else{
                         _imgExtraUrls=_imgExtraUrls.filter(function(u){return u!==item.url;});
-                        const hidden=document.getElementById('pImagenesExtra');
-                        if(hidden)hidden.value=_imgExtraUrls.join('\n');
                     }
                     if(_prodCarIdx>=_getAllProdImgs().length)_prodCarIdx=Math.max(0,_getAllProdImgs().length-1);
                     renderProdCarousel();
@@ -8991,9 +9043,7 @@ await db.collection('ventasMayoristas').doc(docId).delete();showAdminToast('Vent
                 slide.addEventListener('click',function(e){e.preventDefault();_prodCarIdx=i;renderProdCarousel();});
                 track.appendChild(slide);
             });
-            var addExtra=total<21; /* principal + 20 extras */
-            if(counter)counter.textContent=total+'/'+(imgs[0]?.principal?'20+1':'20')+' · '+(addExtra?'puede agregar más':'máximo alcanzado');
-            if(counter)counter.textContent=total+'/20'+(_imgExtraUrls.length>0?' extras':'')+' imágenes';
+            if(counter)counter.textContent='Foto '+(_prodCarIdx+1)+' de '+total;
             /* Se mira existingImageUrl y no _imgPrincipalUrl: apenas se elige una foto
                nueva, _imgPrincipalUrl vale el data: URL del FileReader (la imagen todavia
                no esta en Storage) mientras existingImageUrl queda en null, que es lo que
