@@ -109,6 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 28/12/2026 · Publicado y verificado · Foto principal de los productos
+
+- Thiago pidió publicar con el local en actividad en esta ocasión. Se subieron b1f0e84 y 84ed34a a main. GitHub confirmó la revisión y Vercel sirvió los cuatro archivos públicos modificados y el inicio con HTTP 200 y contenido idéntico al commit.
+- Se repitieron sintaxis, check, build sin diferencias y 5.426 pruebas de 113 suites sin fallas. En la tienda pública, Pepas La Francia muestra la imagen de las bolsas (399 × 501) en la tarjeta y al abrir el detalle. La flecha muestra la segunda foto (225 × 225). Pepas De Almendra seguía con el marcador, sin fotos adicionales en la consulta previa.
+- Tienda y pantalla de ingreso sin errores, con el aviso ya conocido de persistencia de Firestore en la tienda. Sin sesión en el panel ni cambios de datos, reglas o funciones. Las pruebas de guardado del registro de abajo se hicieron solo en demo-brotes. Guardar el trabajo abierto antes de recargar el panel.
+
 ### 28/12/2026 · Solo local · Foto principal de los productos
 
 - Santi informó el caso de las Pepas. Lectura pública de Pepas La Francia Membrillo, Batata Y Algarroba con default-product.svg en imagen y dos WebP diferentes en imagenesExtra. Ambas respondieron HTTP 206 a la consulta parcial. Entre los 427 productos con ese mismo marcador, dos visibles sin padre tenían fotos adicionales de Storage.
