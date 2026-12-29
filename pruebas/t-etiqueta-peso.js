@@ -240,7 +240,7 @@ const b = (ctx, id) => ctx.allProducts.find(p => p.id === id);
     t('  después de las preguntas de oculto y depurado (las de siempre)', ag.indexOf("depuracionOfrecerRestaurar(p,'venderlo')") < ag.indexOf('agregarGranelVenta(p,ctx,gramos)'));
     t('addVentaItem y addVentaMayItem pasan los gramos', /addVentaItem=function\(id,gramos\)\{ return _agregarItemVenta\(id,'min',false,gramos\); \};/.test(HTML) &&
       /addVentaMayItem=function\(id,gramos\)\{ return _agregarItemVenta\(id,'may',false,gramos\); \};/.test(HTML));
-    t('el botón "Etiqueta con peso", al lado de "Etiquetas"', /> Etiquetas<\/button><button class="btn btn-secondary" onclick="openEtiquetaPesoModal\(\)"[^>]*><i class="bi bi-bag-check"><\/i> Etiqueta con peso<\/button>/.test(HTML));
+    t('el botón "Código de barra por peso", al lado de "Código de barra"', /> C&oacute;digo de barra<\/button><button class="btn btn-secondary" onclick="openEtiquetaPesoModal\(\)"[^>]*><i class="bi bi-bag-check"><\/i> C&oacute;digo de barra por peso<\/button>/.test(HTML));
     t('la ventana "Etiqueta para bolsita con peso"', /id="etiquetaPesoModal"/.test(HTML) && /Etiqueta para bolsita con peso<\/h3>/.test(HTML) &&
       ['etqpBuscar', 'etqpLista', 'etqpGramos', 'etqpCopias', 'etqpFormato', 'etqpContinuo', 'etqpResumen', 'etqpPreview', 'etqpImprimir'].every(id => HTML.includes('id="' + id + '"')));
   }

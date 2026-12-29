@@ -109,6 +109,12 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 29/12/2026 · Solo local · Botones de código de barra
+
+- En Productos, «Código de barra» y «Código de barra por peso» conservan sus acciones. Guía PDF de dos páginas con capturas del sandbox entregada aparte.
+- Probados los dos accesos y la vista previa de Harina de Almendra (000011), 6 etiquetas en 1 hoja A4 de 24. Sin verificar el diálogo del sistema operativo, la impresora física ni el lector.
+- Sintaxis, check y 5.482 pruebas en 115 suites sin fallas. Sandbox cerrado y puertos libres. Sin publicar.
+
 ### 29/12/2026 · Solo local · Búsqueda de productos en dos etapas
 
 - Etapa 1 en ventas minoristas y mayoristas. Busca varias palabras en cualquier orden, admite fragmentos y tildes omitidas, y ordena antes de cortar en 25. Mantiene el lector, las etiquetas, los ocultos, los depurados y la separación de viandas.
