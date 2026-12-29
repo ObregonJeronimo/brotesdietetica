@@ -109,6 +109,11 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 28/12/2026 · Solo local · Una sola ayuda de compra
+
+- A pedido de Thiago se retiró la ayuda junto a las categorías en escritorio y sobre la grilla en móvil. El botón flotante verde oliva dice «¿Te ayudamos con tu compra?» y se minimiza con la X. Se mantienen el enlace del panel, el formulario y el pie.
+- Sintaxis, check y 5.441 pruebas de 113 suites sin fallas. Se adaptaron las pruebas al retiro de la ayuda lateral y su minimización automática. En sandbox se revisaron 9 anchos de 320 a 1920 px, la frase en una línea a 320 px, Frutos secos → Almendras, el enlace sin enviar mensajes y la X. Sin errores de consola. Queda abierto para revisión. Sin publicar.
+
 ### 28/12/2026 · Solo local · Texto anterior del WhatsApp flotante
 
 - Thiago pidió volver a «¡Hola! ¿Necesitás ayuda con tu compra?» y «¿Necesitás ayuda?» en celular. Se conserva el verde oliva. HTML idéntico al de 550ee17.

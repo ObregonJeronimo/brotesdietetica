@@ -25,48 +25,36 @@ prueba('el desplazamiento fijo de escritorio no empuja filtros sobre las fotos e
 const propuesta=leer('tienda/vista.js');
 // El acceso directo acompaña a toda la compra. El número se resuelve igual que
 // en los otros enlaces del local y la consulta no depende del producto visible.
-const lateral = pagina.slice(pagina.indexOf('class="catalogo-lateral"'),pagina.indexOf('class="products-main"'));
-const enlace = lateral.match(/<a [^>]*data-negocio-href="waLink"[^>]*>/)?.[0];
-prueba('ayuda general separada de la grilla y del formulario original',
-  enlace && lateral.includes('Ocultar ayuda de compra') && pagina.includes('id="contactForm"'));
+const catalogo = pagina.slice(pagina.indexOf('id="productos"'),pagina.indexOf('id="ubicacion"'));
+prueba('se conserva el formulario y el catálogo no repite la ayuda de WhatsApp',
+  !catalogo.includes('data-negocio-href="waLink"') && !pagina.includes('class="ayuda-compra"') &&
+  pagina.includes('id="contactForm"') && pagina.split('class="whatsapp-fijo"').length===2);
 const negocio = vm.runInNewContext(leer('config-negocio.js')+'\nNEGOCIO;', {document:{addEventListener(){}}});
 const enlaceFijo = pagina.match(/class="whatsapp-fijo">\s*(<a [^>]*>)/)?.[1];
 prueba('el acceso fijo está separado del catálogo y abre WhatsApp sin reemplazar la tienda',
   enlaceFijo && enlaceFijo.includes('target="_blank"') && enlaceFijo.includes('rel="noopener"') &&
   /\.whatsapp-fijo\s*\{\s*position:fixed/.test(css));
-prueba('la ayuda fija conserva la pregunta corta en móvil y la completa en escritorio',
-  pagina.includes('<span><span>¡Hola! </span>¿Necesitás ayuda<span> con tu compra</span>?</span>') &&
-  enlaceFijo.includes('Pedir ayuda con mi compra por WhatsApp') &&
-  css.includes('.whatsapp-fijo span span { display:none }'));
-const links = [enlace,enlaceFijo].map(enlace=>({
-  getAttribute(k){return enlace.match(new RegExp(k+'="([^"]*)"'))?.[1]},
+prueba('la pregunta de las categorías ahora está en el botón fijo',
+  pagina.includes('<span>¿Te ayudamos con tu compra?</span>') &&
+  enlaceFijo.includes('¿Te ayudamos con tu compra? Escribinos por WhatsApp'));
+const link = {
+  getAttribute(k){return enlaceFijo.match(new RegExp(k+'="([^"]*)"'))?.[1]},
   setAttribute(k,v){this[k]=v}
-}));
+};
 for (const telefono of ['5493510000001','5493510000002']) {
   negocio.whatsapp = telefono;
-  negocio.hidratarDOM({querySelectorAll:s=>s==='[data-negocio-href]' ? links : []});
+  negocio.hidratarDOM({querySelectorAll:s=>s==='[data-negocio-href]' ? [link] : []});
   prueba('la consulta usa el teléfono configurado y solo un mensaje general',
-    links.every(link=>decodeURIComponent(link.href)==='https://wa.me/'+telefono+'?text=¡Hola! Necesito ayuda con mi compra.'));
+    decodeURIComponent(link.href)==='https://wa.me/'+telefono+'?text=¡Hola! Necesito ayuda con mi compra.');
 }
-let cerrarAyuda;
-const ayudaDemo={querySelector:()=>({addEventListener:(evento,fn)=>{if(evento==='click')cerrarAyuda=fn}})};
-vm.runInNewContext(propuesta.slice(propuesta.indexOf('const ayuda ='),propuesta.indexOf('Portadas.iniciar')),
-  {$:s=>s==='.ayuda-compra'?ayudaDemo:null});
-cerrarAyuda();
-prueba('se puede ocultar la ayuda sin salir de la tienda',ayudaDemo.hidden===true);
-let minimizar, claseFija, focoFijo=false, alVerAyuda, modoReducido;
-const fijoDemo={classList:{add:c=>{claseFija=c},toggle:(c,v)=>{if(c==='con-ayuda')modoReducido=v}},querySelector:s=>s==='button'?
+let minimizar, claseFija, focoFijo=false;
+const fijoDemo={classList:{add:c=>{claseFija=c}},querySelector:s=>s==='button'?
   {addEventListener:(evento,fn)=>{if(evento==='click')minimizar=fn}}:{focus:()=>{focoFijo=true}}};
 vm.runInNewContext(propuesta.slice(propuesta.indexOf('const acceso ='),propuesta.indexOf('tienda.after(')),
-  {$:s=>s==='.whatsapp-fijo'?fijoDemo:null, ayuda:ayudaDemo, window:{IntersectionObserver:true},
-    IntersectionObserver:class {constructor(fn){alVerAyuda=fn} observe(el){assert.strictEqual(el,ayudaDemo)}}});
-alVerAyuda([{isIntersecting:true}]);
-prueba('se evita repetir la pregunta en móvil cuando se ve la ayuda del catálogo',modoReducido===true);
-alVerAyuda([{isIntersecting:false}]);
-prueba('el texto vuelve al salir del catálogo',modoReducido===false);
+  {$:s=>s==='.whatsapp-fijo'?fijoDemo:null});
 minimizar();
 prueba('minimizar deja el enlace activo y enfocado',claseFija==='compacto' && focoFijo &&
-  css.includes('.whatsapp-fijo.compacto { --texto-fijo:none'));
+  css.includes('.whatsapp-fijo.compacto :is(button,span) { display:none }'));
 prueba('el acceso no se superpone al carrito ni a la ficha',
   /body:has\([^)]*#cartSidebar\.show[^)]*#productDetailModal\.show[^)]*\) \.whatsapp-fijo \{ display:none/.test(css));
 prueba('carrito claro con texto oscuro y WhatsApp en verde más claro',
