@@ -109,6 +109,11 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 28/12/2026 · Solo local · WhatsApp fijo y colores de los botones
+
+- Acceso fijo abajo a la derecha con consulta general al WhatsApp configurado en el panel. Se minimiza a un ícono con la X. En celular y tablet se compacta mientras está visible la ayuda del catálogo. Se oculta con el carrito, la ficha, la confirmación o el formulario de consultas abiertos. Ver mi carrito en miel claro y Hablar por WhatsApp en verde más claro.
+- Sintaxis, npm run check y 5.443 pruebas de 113 suites sin fallas. En /sandbox/index se midieron 14 anchos entre 320 y 2560 px. Se revisaron los colores, el enlace y el texto sin enviar mensajes, desplazamiento, teclado, formulario, ficha de Almendras y carrito vacío. Sin errores de consola. Quedó abierto el sandbox para Thiago. Sin push ni escrituras en producción.
+
 ### 28/12/2026 · Solo local · Etapa 2 de la tienda de Santi
 
 - Más ancho para Nosotros, ubicación, bloque de compra y pie. Mapa junto a los datos en escritorio y debajo en pantallas chicas. El pie usa 4, 2 o 1 columnas. Siguen los textos editables, el contador y los datos repetidos, a pedido de Thiago.

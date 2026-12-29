@@ -30,15 +30,19 @@ const enlace = lateral.match(/<a [^>]*data-negocio-href="waLink"[^>]*>/)?.[0];
 prueba('ayuda general separada de la grilla y del formulario original',
   enlace && lateral.includes('Ocultar ayuda de compra') && pagina.includes('id="contactForm"'));
 const negocio = vm.runInNewContext(leer('config-negocio.js')+'\nNEGOCIO;', {document:{addEventListener(){}}});
-const link = {
+const enlaceFijo = pagina.match(/class="whatsapp-fijo">\s*(<a [^>]*>)/)?.[1];
+prueba('el acceso fijo está separado del catálogo y abre WhatsApp sin reemplazar la tienda',
+  enlaceFijo && enlaceFijo.includes('target="_blank"') && enlaceFijo.includes('rel="noopener"') &&
+  /\.whatsapp-fijo\s*\{\s*position:fixed/.test(css));
+const links = [enlace,enlaceFijo].map(enlace=>({
   getAttribute(k){return enlace.match(new RegExp(k+'="([^"]*)"'))?.[1]},
   setAttribute(k,v){this[k]=v}
-};
+}));
 for (const telefono of ['5493510000001','5493510000002']) {
   negocio.whatsapp = telefono;
-  negocio.hidratarDOM({querySelectorAll:s=>s==='[data-negocio-href]' ? [link] : []});
+  negocio.hidratarDOM({querySelectorAll:s=>s==='[data-negocio-href]' ? links : []});
   prueba('la consulta usa el teléfono configurado y solo un mensaje general',
-    decodeURIComponent(link.href)==='https://wa.me/'+telefono+'?text=¡Hola! Necesito ayuda con mi compra.');
+    links.every(link=>decodeURIComponent(link.href)==='https://wa.me/'+telefono+'?text=¡Hola! Necesito ayuda con mi compra.'));
 }
 let cerrarAyuda;
 const ayudaDemo={querySelector:()=>({addEventListener:(evento,fn)=>{if(evento==='click')cerrarAyuda=fn}})};
@@ -46,6 +50,24 @@ vm.runInNewContext(propuesta.slice(propuesta.indexOf('const ayuda ='),propuesta.
   {$:s=>s==='.ayuda-compra'?ayudaDemo:null});
 cerrarAyuda();
 prueba('se puede ocultar la ayuda sin salir de la tienda',ayudaDemo.hidden===true);
+let minimizar, claseFija, focoFijo=false, alVerAyuda, modoReducido;
+const fijoDemo={classList:{add:c=>{claseFija=c},toggle:(c,v)=>{if(c==='con-ayuda')modoReducido=v}},querySelector:s=>s==='button'?
+  {addEventListener:(evento,fn)=>{if(evento==='click')minimizar=fn}}:{focus:()=>{focoFijo=true}}};
+vm.runInNewContext(propuesta.slice(propuesta.indexOf('const acceso ='),propuesta.indexOf('tienda.after(')),
+  {$:s=>s==='.whatsapp-fijo'?fijoDemo:null, ayuda:ayudaDemo, window:{IntersectionObserver:true},
+    IntersectionObserver:class {constructor(fn){alVerAyuda=fn} observe(el){assert.strictEqual(el,ayudaDemo)}}});
+alVerAyuda([{isIntersecting:true}]);
+prueba('se evita repetir la pregunta en móvil cuando se ve la ayuda del catálogo',modoReducido===true);
+alVerAyuda([{isIntersecting:false}]);
+prueba('el texto vuelve al salir del catálogo',modoReducido===false);
+minimizar();
+prueba('minimizar deja el enlace activo y enfocado',claseFija==='compacto' && focoFijo &&
+  css.includes('.whatsapp-fijo.compacto { --texto-fijo:none'));
+prueba('el acceso no se superpone al carrito ni a la ficha',
+  /body:has\([^)]*#cartSidebar\.show[^)]*#productDetailModal\.show[^)]*\) \.whatsapp-fijo \{ display:none/.test(css));
+prueba('carrito claro con texto oscuro y WhatsApp en verde más claro',
+  css.includes('.cta-buttons .btn-cta-primary { background:#e4c38c; color:#46341e }') &&
+  css.includes('.cta-buttons .btn-cta-secondary { background:#30845a }'));
 const lugar=pagina.slice(pagina.indexOf('id="ubicacion"'),pagina.indexOf('class="cta-section"'));
 const pie=pagina.slice(pagina.indexOf('<footer'),pagina.indexOf('</footer>'));
 prueba('dirección, horario y teléfono siguen visibles junto al mapa y en el pie',

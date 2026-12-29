@@ -30,6 +30,17 @@
   const ayuda = $('.ayuda-compra');
   ayuda?.querySelector('button').addEventListener('click', () => { ayuda.hidden = true; });
   Portadas.iniciar(portada);
+  const acceso = $('.whatsapp-fijo');
+  acceso?.querySelector('button').addEventListener('click', () => {
+    acceso.classList.add('compacto');
+    acceso.querySelector('a').focus({preventScroll:true});
+  });
+  // En móvil, una sola pregunta visible aunque los dos accesos sigan disponibles.
+  if (acceso && ayuda && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entrada]) => {
+      acceso.classList.toggle('con-ayuda', entrada.isIntersecting);
+    }).observe(ayuda);
+  }
   tienda.after($('#nosotros'));
   tienda.insertAdjacentHTML('beforebegin','<nav class="atajos ancho" aria-label="Explorar categorías"></nav>');
   $('.products-section .section-header').remove();
