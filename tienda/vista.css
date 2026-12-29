@@ -269,14 +269,14 @@ body:has(.guia[open]) { overflow:hidden }
 .whatsapp-fijo {
   position:fixed; z-index:1010; right:calc(18px + env(safe-area-inset-right,0px));
   bottom:calc(14px + env(safe-area-inset-bottom,0px)); display:flex; align-items:center;
-  border-radius:32px; color:white; background:#a2633d; box-shadow:0 4px 18px #49291233 }
+  border-radius:32px; color:white; background:#60743e; box-shadow:0 4px 18px #38432433 }
 .whatsapp-fijo a,.whatsapp-fijo button { min-height:46px; display:flex; align-items:center;
   justify-content:center; color:inherit; background:none; border:0; border-radius:inherit }
 .whatsapp-fijo a { gap:9px; font:600 15px/1.3 var(--font-body); text-decoration:none }
 .whatsapp-fijo a i { font-size:20px }
 .whatsapp-fijo button { width:44px; font-size:13px }
 .whatsapp-fijo :focus-visible { outline:2px solid white; outline-offset:-4px }
-.whatsapp-fijo:hover { background:#905333 }
+.whatsapp-fijo:hover { background:#4d6030 }
 .whatsapp-fijo button:hover { background:#0002 }
 .whatsapp-fijo.compacto { --texto-fijo:none; --ancho-fijo:46px; --relleno-fijo:0 }
 @media(max-width:991.98px) {

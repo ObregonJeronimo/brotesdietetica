@@ -34,6 +34,10 @@ const enlaceFijo = pagina.match(/class="whatsapp-fijo">\s*(<a [^>]*>)/)?.[1];
 prueba('el acceso fijo está separado del catálogo y abre WhatsApp sin reemplazar la tienda',
   enlaceFijo && enlaceFijo.includes('target="_blank"') && enlaceFijo.includes('rel="noopener"') &&
   /\.whatsapp-fijo\s*\{\s*position:fixed/.test(css));
+prueba('la ayuda fija conserva la pregunta corta en móvil y la completa en escritorio',
+  pagina.includes('<span>¿Te damos una mano<span> con tu pedido</span>?</span>') &&
+  enlaceFijo.includes('¿Te damos una mano con tu pedido? Escribinos por WhatsApp') &&
+  css.includes('.whatsapp-fijo span span { display:none }'));
 const links = [enlace,enlaceFijo].map(enlace=>({
   getAttribute(k){return enlace.match(new RegExp(k+'="([^"]*)"'))?.[1]},
   setAttribute(k,v){this[k]=v}

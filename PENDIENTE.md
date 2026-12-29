@@ -109,6 +109,11 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 28/12/2026 · Solo local · Color y texto del WhatsApp flotante
+
+- Botón verde oliva con «¿Te damos una mano con tu pedido?» y versión corta para celular. Se mantienen el destino y el mensaje general.
+- Sandbox abierto para Thiago. Revisados 320 y 1366 px, enlace del local y minimizar con teclado, sin mensajes enviados ni errores de consola. Sintaxis, check y 5.444 pruebas en 113 suites sin fallas. Sin publicar.
+
 ### 28/12/2026 · Solo local · WhatsApp fijo y colores de los botones
 
 - Acceso fijo abajo a la derecha con consulta general al WhatsApp configurado en el panel. Se minimiza a un ícono con la X. En celular y tablet se compacta mientras está visible la ayuda del catálogo. Se oculta con el carrito, la ficha, la confirmación o el formulario de consultas abiertos. Ver mi carrito en miel claro y Hablar por WhatsApp en verde más claro.
