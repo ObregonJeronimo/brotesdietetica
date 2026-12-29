@@ -109,6 +109,11 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 28/12/2026 · Solo local · Texto anterior del WhatsApp flotante
+
+- Thiago pidió volver a «¡Hola! ¿Necesitás ayuda con tu compra?» y «¿Necesitás ayuda?» en celular. Se conserva el verde oliva. HTML idéntico al de 550ee17.
+- Verificado en el sandbox a 390 y 1366 px con el mismo enlace y sin errores de consola. Sintaxis, check y 5.444 pruebas en 113 suites sin fallas. Sandbox abierto para revisión. Sin publicar.
+
 ### 28/12/2026 · Solo local · Color y texto del WhatsApp flotante
 
 - Botón verde oliva con «¿Te damos una mano con tu pedido?» y versión corta para celular. Se mantienen el destino y el mensaje general.
