@@ -37,7 +37,7 @@ function cuerpo(n) {
   }
   return html.slice(i, k + 1);
 }
-const coincide = new Function(cuerpo('coincideProducto') + ';return coincideProducto;')();
+const coincide = new Function(fs.readFileSync(path.join(RAIZ, 'busqueda-productos.js'), 'utf8') + '\n' + cuerpo('coincideProducto') + ';return coincideProducto;')();
 const filtrar = (prods, q) => prods.filter(p => coincide(p, q));
 
 const P = [
@@ -100,7 +100,7 @@ t('el placeholder avisa que tambien busca por codigo',
 t('el criterio esta definido una sola vez',
   (html.match(/function coincideProducto\(/g) || []).length === 1);
 t('y lo usan los tres buscadores: la tabla y los dos selectores',
-  (html.match(/f\.filter\(p=>coincideProducto\(p,q\)\)/g) || []).length === 3);
+  (html.match(/(?:f\.filter\(|BuscarProductos\.ordenar\(f,)p=>coincideProducto\(p,q\)\)/g) || []).length === 3);
 t('no quedo ninguna copia buscando solo por nombre',
   !/if\(q\)f=f\.filter\(p=>\(p\.nombre\|\|''\)\.toLowerCase\(\)\.includes\(q\)\);if\(cat\)/.test(html));
 

@@ -442,7 +442,7 @@ const CSS_ADMIN = cssDe(html, []);
 /* La lista estaba escrita a mano y se quedo en 8 cuando ya habia 10 modulos:
    los dos ultimos no los revisaba nadie. Se lee la carpeta. */
 const MODULOS = fs.readdirSync(__dirname)
-  .filter((f) => /^admin-.*\.js$/.test(f) && !/\.min\.js$/.test(f))
+  .filter((f) => f === 'busqueda-productos.js' || (/^admin-.*\.js$/.test(f) && !/\.min\.js$/.test(f)))
   .sort();
 
 const JS_PANEL = MODULOS

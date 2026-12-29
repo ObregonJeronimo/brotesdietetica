@@ -157,7 +157,6 @@ async function loadProductsFromFirebase(retries) {
             creadoMs:(r.creadoEn&&typeof r.creadoEn.toMillis==='function')?r.creadoEn.toMillis():0 }; })
             .filter(p => !p.oculto && !p.depurado);
         renderCategoryFilters(getCategoriasConSub(productos)); aplicarFiltros();
-        _searchCache.clear();
         let carritoActualizado=false;
         /* Si el producto ya no esta en el catalogo (lo ocultaron para re-etiquetar, o lo
            borraron) hay que SACARLO del carrito. Ojo: `productos` ya viene filtrado por
@@ -196,17 +195,15 @@ function getCategoriasConSub(prods) {
     const m = {}; prods.forEach(p => { if(!p.categoria)return; if(!m[p.categoria])m[p.categoria]=new Set(); if(p.subcategoria)m[p.categoria].add(p.subcategoria); }); return m;
 }
 
-function _norm(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 /* Levenshtein iterativo - sin recursión, mucho más rápido */
 function _levenshtein(a,b){const la=a.length,lb=b.length;if(!la)return lb;if(!lb)return la;if(Math.abs(la-lb)>2)return 3;/* atajo: si difieren mucho en largo, no vale la pena */const row=Array.from({length:lb+1},(_,i)=>i);for(let i=1;i<=la;i++){let prev=i;for(let j=1;j<=lb;j++){const val=a[i-1]===b[j-1]?row[j-1]:1+Math.min(prev,row[j],row[j-1]);row[j-1]=prev;prev=val;}row[lb]=prev;}return row[lb];}
-const _STOPWORDS=new Set(['de','la','el','los','las','un','una','unos','unas','con','sin','y','o','en','a','al','del','x']);
-/* Cache de textos normalizados por producto */
-const _searchCache=new Map();
-function _getTexto(p){if(_searchCache.has(p.id))return _searchCache.get(p.id);const t=_norm((p.nombreMostrado||p.nombre)+' '+p.categoria+' '+(p.subcategoria||'')+' '+(p.descripcion||''));_searchCache.set(p.id,t);return t;}
 /* Quita plurales y sufijos comunes para comparar raíces (nueces→nuez, aceites→aceit) */
 function _raiz(w){w=w.replace(/ces$/,'z');w=w.replace(/es$/,'');w=w.replace(/s$/,'');return w;}
 function _matchPalabra(pal,texto){const words=texto.split(/\s+/);/* palabras cortas (<=3 letras): solo match al inicio de alguna palabra, evita falsos positivos como 'te' en 'inTEgral' */if(pal.length<=3){return words.some(w=>w.startsWith(pal));}if(texto.includes(pal))return true;const palR=_raiz(pal);for(const w of words){const wR=_raiz(w);if(wR===palR)return true;if(wR.length>=3&&palR.length>=3&&(wR.startsWith(palR)||palR.startsWith(wR)))return true;/* fuzzy solo para typos en palabras largas */if(pal.length>=5&&Math.abs(w.length-pal.length)<=2&&_levenshtein(pal,w)<=1)return true;}return false;}
-function _searchScore(q,p){const texto=_getTexto(p);const palabras=_norm(q).split(/\s+/).filter(w=>w.length>1&&!_STOPWORDS.has(w));if(!palabras.length)return 1;return palabras.every(pal=>_matchPalabra(pal,texto))?1:0;}
+function _searchScore(q,p){
+    const extra = [p.gramaje, p.categoria, p.subcategoria, p.descripcion].filter(Boolean).join(' ');
+    return BuscarProductos.puntaje(p,q,{publico:true, extra, aproximar:_matchPalabra});
+}
 /* Debounce: espera 200ms desde el último keystroke antes de filtrar */
 let _searchTimer=null;
 function onSearchInput(v){busquedaTexto=v;clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{paginaActual=1;aplicarFiltros();},200);}
@@ -228,8 +225,13 @@ function aplicarFiltros() {
     if (busquedaTexto) {
         /* Buscando "mani 160" coincide la variante, que no tiene tarjeta: se muestra la de
            su principal. Antes no aparecia nada. */
-        const _porVariante = new Set(productos.filter(h => h.gramajePadreId && _searchScore(busquedaTexto, h) > 0).map(h => h.gramajePadreId));
-        r=r.filter(p=>_searchScore(busquedaTexto,p)>0||_porVariante.has(p.id));
+        const puntajes = new Map();
+        for (const p of productos) {
+            const id = p.gramajePadreId && _enTienda.has(p.gramajePadreId) ? p.gramajePadreId : p.id;
+            puntajes.set(id, Math.max(puntajes.get(id) || 0, _searchScore(busquedaTexto, p)));
+        }
+        r = r.filter(p => puntajes.get(p.id) > 0);
+        if (!ordenAlfa && !ordenPrecio) r.sort((a,b) => puntajes.get(b.id) - puntajes.get(a.id));
     }
     r.sort((a,b)=>{
         if(ordenAlfa){const cmp=(a.nombre||'').localeCompare(b.nombre||'','es');if(cmp!==0)return ordenAlfa==='asc'?cmp:-cmp;}

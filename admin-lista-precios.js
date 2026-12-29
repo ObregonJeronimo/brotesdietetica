@@ -9,8 +9,7 @@
    ve en pantalla). En el Historial: "Exportacion PDF catalogo: 697 productos".
 
    Ahora los dos botones abren primero esta ventana: categoría, subcategoría,
-   proveedor y nombre (el mismo filtro que el reporte de costos,
-   reporteCostosFiltrar: el nombre sin tildes ni mayúsculas, palabra por palabra),
+   proveedor y nombre (los filtros del reporte de costos y el buscador de Productos),
    arrancando con los filtros que tiene puesta la tabla de Productos. Dice cuántos
    van a salir y muestra los primeros, con el precio que va a llevar el PDF. Con
    todo en "Todas" sale la lista de siempre.
@@ -42,7 +41,8 @@ function listaPreciosPrecio(p, may) {
 
 /* Los que van en el PDF: visibles, con nombre y precio, y con los filtros. */
 function listaPreciosProductos(prods, f, may) {
-  return reporteCostosFiltrar(prods, Object.assign({}, f || {}, { vis: 'visibles' }))
+  return reporteCostosFiltrar(prods, Object.assign({}, f || {}, { vis: 'visibles', q: '' }))
+    .filter(p => !f || !f.q || BuscarProductos.puntaje(p, f.q, {extra: p.gramaje}))
     .filter(p => p.nombre && listaPreciosPrecio(p, may) > 0);
 }
 

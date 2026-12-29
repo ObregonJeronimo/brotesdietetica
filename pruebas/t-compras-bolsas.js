@@ -17,7 +17,7 @@ const vm = require('vm');
 const RAIZ = path.join(__dirname, '..');
 const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 const VAR = leer('admin-variantes.js');
-const COMP = leer('admin-compras.js');
+const COMP = leer('busqueda-productos.js') + '\n' + leer('admin-compras.js');
 const COSTOS = leer('admin-costos.js');
 const ESC = leer('admin-escalas.js');
 const ADMIN = leer('admin.html').replace(/\r\n/g, '\n');

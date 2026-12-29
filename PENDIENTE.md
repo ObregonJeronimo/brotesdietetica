@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 29/12/2026 · Solo local · Búsqueda de productos en dos etapas
+
+- Etapa 1 en ventas minoristas y mayoristas. Busca varias palabras en cualquier orden, admite fragmentos y tildes omitidas, y ordena antes de cortar en 25. Mantiene el lector, las etiquetas, los ocultos, los depurados y la separación de viandas.
+- Etapa 2 en Productos, Compras a proveedores, Etiquetas, listas de precios y tienda. Se comparte `busqueda-productos.js`. La tienda conserva las variantes, el orden elegido y la tolerancia a errores comunes. Se eliminó el descarte general de palabras. «Con sal» admite «salado» y «sin sal» exige esa indicación en el nombre.
+- Sandbox demo-brotes con seis productos ficticios. «mani con sal» dio tres visibles y un oculto que se mostró con Ver. «mani sin sal» dio dos. Por código de barras apareció solo Maní tostado salado. Una unidad dio $2.000 en minorista y $1.500 en mayorista, sin guardar las ventas. Se mantuvieron las 40 unidades por producto. Se revisaron también catálogo, compras, etiquetas, vistas previas de listas y carrito web de $2.000, luego vacío. La lista mayorista descartó correctamente los ejemplos por debajo del costo y con costo ficticio de $1.000 mostró los dos y los tres a $1.500.
+- 37 pruebas nuevas. 5.478 pruebas en 114 suites, cero fallas. Pasaron node --check, npm run check y build. Sin errores en consola. Vista y emuladores cerrados, puertos libres. Sin pruebas de lector físico ni impresión en papel. Pendiente de autorización para publicar. Sin cambios en producción.
+
 ### 28/12/2026 · Solo local · Una sola ayuda de compra
 
 - A pedido de Thiago se retiró la ayuda junto a las categorías en escritorio y sobre la grilla en móvil. El botón flotante verde oliva dice «¿Te ayudamos con tu compra?» y se minimiza con la X. Se mantienen el enlace del panel, el formulario y el pie.

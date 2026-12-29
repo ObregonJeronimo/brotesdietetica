@@ -33,6 +33,7 @@ function cuerpo(texto, n) {
   return texto.slice(i, k + 1);
 }
 
+const fuenteBusqueda = fs.readFileSync(path.join(__dirname, '..', 'busqueda-productos.js'), 'utf8') + '\n';
 const PRODS = [
   { id: 'm', nombre: 'Mani', codigo: '000010', oculto: true },
   { id: 't', nombre: 'Mani Tostado', codigo: '000011' },
@@ -43,7 +44,7 @@ const PRODS = [
 /* etiquetaProductoDe de mentira: un código de etiqueta es "2" + el código del producto. */
 const etiqueta = (cod, lista) => (/^2\d{12}$/.test(cod) ? (lista.find(p => '2' + p.codigo.padStart(12, '0') === cod) || null) : null);
 const api = new Function('allProducts', 'etiquetaProductoDe',
-  ['_coincideVenta', '_buscarProdVenta', '_ocultosVenta', '_buscarProdVentaConEtiqueta'].map(n => cuerpo(html, n)).join('\n') +
+  fuenteBusqueda + ['_coincideVenta', '_buscarProdVenta', '_ocultosVenta', '_buscarProdVentaConEtiqueta'].map(n => cuerpo(html, n)).join('\n') +
   '\nreturn { buscar: _buscarProdVenta, ocultos: _ocultosVenta, conEtiqueta: _buscarProdVentaConEtiqueta };')(PRODS, etiqueta);
 const ids = arr => arr.map(p => p.id).sort().join(',');
 
@@ -78,7 +79,7 @@ console.log('\n-- el botón Ver --');
 const dom = { ventaProdSearch: { value: '' }, ventaProdList: { innerHTML: '' },
               ventaMayBuscaProd: { value: '' }, ventaMayProdListDropdown: { innerHTML: '' } };
 const ui = new Function('allProducts', 'etiquetaProductoDe', 'document', 'window',
-  ['_coincideVenta', '_buscarProdVenta', '_ocultosVenta', '_buscarProdVentaConEtiqueta',
+  fuenteBusqueda + ['_coincideVenta', '_buscarProdVenta', '_ocultosVenta', '_buscarProdVentaConEtiqueta',
    '_pintarBusqueda', '_verOcultosVenta', 'filterVentaProducts', 'filterVentaMayProducts'].map(n => cuerpo(html, n)).join('\n') +
   '\nfunction _filaProdVenta(p, ctx, op) { return "[" + p.id + (op && op.ocultoVisto ? " visto" : "") + "]"; }' +
   '\nreturn { filtrar: filterVentaProducts, filtrarMay: filterVentaMayProducts, ver: _verOcultosVenta };')(
@@ -116,7 +117,7 @@ t('  que tiene el suyo, con su propio buscador', dom.ventaMayProdListDropdown.in
   const MUCHOS = Array.from({ length: 30 }, (_, i) => ({ id: 'o' + i, nombre: 'Te ' + i, codigo: String(500 + i), oculto: true }));
   const dom2 = { ventaProdSearch: { value: 'te' }, ventaProdList: { innerHTML: '' }, ventaMayBuscaProd: { value: '' }, ventaMayProdListDropdown: { innerHTML: '' } };
   const ui2 = new Function('allProducts', 'etiquetaProductoDe', 'document', 'window',
-    ['_coincideVenta', '_buscarProdVenta', '_ocultosVenta', '_buscarProdVentaConEtiqueta',
+    fuenteBusqueda + ['_coincideVenta', '_buscarProdVenta', '_ocultosVenta', '_buscarProdVentaConEtiqueta',
      '_pintarBusqueda', '_verOcultosVenta', 'filterVentaProducts', 'filterVentaMayProducts'].map(n => cuerpo(html, n)).join('\n') +
     '\nfunction _filaProdVenta(p, ctx, op) { return "[" + p.id + (op && op.ocultoVisto ? " visto" : "") + "]"; }' +
     '\nreturn { filtrar: filterVentaProducts, ver: _verOcultosVenta };')(MUCHOS, etiqueta, { getElementById: id => dom2[id] || null }, {});

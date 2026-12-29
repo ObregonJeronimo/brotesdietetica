@@ -675,6 +675,8 @@ producción (de los "gramajes" viejos).
 
 ## 6. Decisiones ya tomadas (no volver a discutirlas)
 
+- **Búsqueda de productos (29/12/2026, local).** Ventas, Productos, Compras, Etiquetas, listas de precios y tienda comparten `busqueda-productos.js`. No descartar palabras automáticamente. Conservar «con» y «sin» junto a lo que califican en el nombre. «Con sal» también encuentra «salado». No deducir «sin» porque falte un ingrediente ni por menciones en descripciones. En ventas ordenar antes de limitar a 25 y mantener el reconocimiento exacto del lector.
+
 - **Sin stock suficiente se puede vender, con aviso**, y el negativo **aparece** en el Centro de
   avisos (pedido del dueño, 29/09). Del 26/09 al 29/09 frenaba y el negativo no aparecía. Para volver
   a frenar: `FRENAR_VENTA_SIN_STOCK = true` en admin-variantes.js.

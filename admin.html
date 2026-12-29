@@ -2119,6 +2119,7 @@ html[data-letra] input[style^="width:120px"]{width:7.5rem!important}
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
     <script src="firebase-config.js"></script>
     <script src="config-negocio.js"></script>
+    <script src="busqueda-productos.js"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
@@ -3040,14 +3041,9 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
            los otros quedan viejos, sin que nada avise. Aca seria un buscador que
            encuentra por codigo y otros dos que no.
 
-           Una sola regla: trae lo que CONTENGA lo escrito, en el nombre o en el
-           codigo. Los codigos son texto de 6 digitos con ceros adelante
-           -'000320'- y nadie los recuerda asi, pero includes() ya resuelve:
-           '000320'.includes('320'). `q` llega en minusculas. */
+           Los codigos siguen siendo texto: 320 encuentra 000320 sin quitar ceros. */
         function coincideProducto(p,q){
-            if(!q)return true;
-            return (p.nombre||'').toLowerCase().includes(q)
-                ||String(p.codigo||'').toLowerCase().includes(q);
+            return BuscarProductos.puntaje(p,q,{extra:p.gramaje});
         }
 
         function filterTable(){
@@ -3077,8 +3073,8 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
             // if(sepSemanal)sepSemanal.style.display='';
             // if(btnSem){btnSem.disabled=!!motivoSem;btnSem.title=globoSem;}
             const q=document.getElementById('searchInput').value.toLowerCase(),cat=document.getElementById('filterCat').value,lista=document.getElementById('filterLista')?.value||'';const vis=document.getElementById('filterVisibilidad')?.value||'';let f=allProducts.filter(p=>p.depurado!==true);
-            if(q)f=f.filter(p=>coincideProducto(p,q));
-            if(cat)f=f.filter(p=>p.categoria===cat);if(lista)f=f.filter(p=>p.lista===lista);if(vis==='ocultos')f=f.filter(p=>p.oculto===true);else if(vis==='visibles')f=f.filter(p=>p.oculto!==true);if(adminSortField){f=[...f].sort((a,b)=>{if(adminSortField==='imagen'){const va=a.imagen?1:0,vb=b.imagen?1:0;return adminSortDir==='asc'?va-vb:vb-va;}/* El codigo es texto, no numero. La rama generica hace va-vb, que con '000320' funciona por coercion pero da NaN el dia que un codigo lleve una letra, y un comparador que devuelve NaN deja la lista en cualquier orden sin avisar. */if(adminSortField==='codigo'){const va=String(a.codigo||''),vb=String(b.codigo||'');return adminSortDir==='asc'?va.localeCompare(vb,'es'):vb.localeCompare(va,'es');}const va=a[adminSortField]||0,vb=b[adminSortField]||0;return adminSortDir==='asc'?va-vb:vb-va;});}else{f=[...f].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es'));}renderTable(f);}
+            if(q)f=BuscarProductos.ordenar(f,p=>coincideProducto(p,q));
+            if(cat)f=f.filter(p=>p.categoria===cat);if(lista)f=f.filter(p=>p.lista===lista);if(vis==='ocultos')f=f.filter(p=>p.oculto===true);else if(vis==='visibles')f=f.filter(p=>p.oculto!==true);if(adminSortField){f=[...f].sort((a,b)=>{if(adminSortField==='imagen'){const va=a.imagen?1:0,vb=b.imagen?1:0;return adminSortDir==='asc'?va-vb:vb-va;}/* El codigo es texto, no numero. La rama generica hace va-vb, que con '000320' funciona por coercion pero da NaN el dia que un codigo lleve una letra, y un comparador que devuelve NaN deja la lista en cualquier orden sin avisar. */if(adminSortField==='codigo'){const va=String(a.codigo||''),vb=String(b.codigo||'');return adminSortDir==='asc'?va.localeCompare(vb,'es'):vb.localeCompare(va,'es');}const va=a[adminSortField]||0,vb=b[adminSortField]||0;return adminSortDir==='asc'?va-vb:vb-va;});}else if(!q){f=[...f].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es'));}renderTable(f);}
         function sortTableBy(field){if(adminSortField===field){adminSortDir=adminSortDir==='asc'?'desc':'asc';}else{adminSortField=field;adminSortDir='asc';}updateSortIcons();filterTable();}
         function updateSortIcons(){['Costo','Pct','Precio','Stock','Imagen','Desc','Codigo'].forEach(n=>{const el=document.getElementById('sortIcon'+n);if(el){el.className='bi bi-arrow-down-up';el.style.opacity='0.4';}});const map={costo:'Costo',porcentaje:'Pct',precio:'Precio',stock:'Stock',imagen:'Imagen',descuento:'Desc',codigo:'Codigo'};if(adminSortField&&map[adminSortField]){const el=document.getElementById('sortIcon'+map[adminSortField]);if(el){el.className=adminSortDir==='asc'?'bi bi-arrow-up':'bi bi-arrow-down';el.style.opacity='1';}}}
 
@@ -4405,8 +4401,7 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
         /* Si un producto coincide con lo que se escribio en el buscador de la venta. Lo usan
            los visibles y los ocultos: con dos copias, algun dia buscarian distinto. */
         function _coincideVenta(p,t){
-            return ((p.nombreMostrado||'')+' '+(p.nombre||'')+' '+(p.gramaje||'')+' '+(p.codigo||'')).toLowerCase().includes(t)
-                || String(p.codigoBarras||'')===t;
+            return BuscarProductos.puntaje(p,t,{barras:true,extra:p.gramaje});
         }
         function _buscarProdVenta(q,f){
             const t=(q||'').toLowerCase().trim();
@@ -4415,7 +4410,8 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
                cuantos coinciden y se pueden ver: _ocultosVenta. El filtro f deja afuera lo que no va
                en esta venta (las viandas, o lo que no es vianda): ANTES del tope de 25, para
                que lo que si va no quede cortado por lo que no. */
-            return allProducts.filter(p=>p.depurado!==true&&p.oculto!==true).filter(p=>_coincideVenta(p,t)).filter(p=>!f||f(p)).slice(0,25);
+            const candidatos=allProducts.filter(p=>p.depurado!==true&&p.oculto!==true&&(!f||f(p)));
+            return BuscarProductos.ordenar(candidatos,p=>_coincideVenta(p,t)).slice(0,25);
         }
         /* Los ocultos que coinciden, para el aviso de abajo de la lista. Con el codigo de una
            etiqueta, solo ese producto. */
@@ -4425,7 +4421,8 @@ function esc(s){if(!s)return'';const d=document.createElement('div');d.textConte
             const propio=(typeof etiquetaProductoDe==='function')?etiquetaProductoDe((q||'').trim(),allProducts||[]):null;
             if(propio)return (propio.oculto===true&&propio.depurado!==true&&(!f||f(propio)))?[propio]:[];
             /* Sin tope: _pintarBusqueda dibuja 25, pero el aviso cuenta todos. */
-            return allProducts.filter(p=>p.depurado!==true&&p.oculto===true).filter(p=>_coincideVenta(p,t)).filter(p=>!f||f(p));
+            const candidatos=allProducts.filter(p=>p.depurado!==true&&p.oculto===true&&(!f||f(p)));
+            return BuscarProductos.ordenar(candidatos,p=>_coincideVenta(p,t));
         }
 
         /* El buscador de la caja tambien tiene que entender las etiquetas que

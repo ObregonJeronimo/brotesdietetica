@@ -18,7 +18,7 @@ const HTML = leer('admin.html');
 const VAR = leer('admin-variantes.js');
 const COSTOS = leer('admin-costos.js');
 const RC = leer('admin-reporte-costos.js');
-const LP = leer('admin-lista-precios.js');
+const LP = leer('busqueda-productos.js') + '\n' + leer('admin-lista-precios.js');
 
 let ok = 0, fail = 0;
 const t = (d, c, det) => {

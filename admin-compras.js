@@ -479,12 +479,10 @@ function compraBuscarProd(q) {
   const t = String(q || '').trim().toLowerCase();
   const yaEsta = new Set(_compraItems.map(i => i.id));
   let prods = (typeof allProducts !== 'undefined' ? allProducts : []).filter(p => p.lista === prov && p.depurado !== true);
-  /* Por el nombre público, el interno, el código o el que se ve en la lista ("Mani RC x 1 kg",
-     29/09: buscando "Mani RC" no salía la de 1 kg, que en la tienda es "Maní Recubierto de
-     Chocolate"). El que se ve, al final: es el único que cuesta armar. */
-  const dice = s => String(s || '').toLowerCase().includes(t);
-  if (t) prods = prods.filter(p => dice(p.nombreMostrado) || dice(p.nombre) || dice(p.codigo) || dice(_cpNombre(p)));
-  prods = prods.filter(p => !yaEsta.has(p.id)).slice(0, 40);
+  // Incluir el nombre con la presentación que se ve en la lista (por ejemplo, 3 kg).
+  prods = prods.filter(p => !yaEsta.has(p.id));
+  if (t) prods = BuscarProductos.ordenar(prods, p => BuscarProductos.puntaje(p, t, {extra: _cpNombre(p)}));
+  prods = prods.slice(0, 40);
   if (!prods.length) {
     cont.innerHTML = '<p style="font-size:0.82rem;color:var(--text-dim);padding:0.5rem 0">' +
       (t ? 'Ningún producto de este proveedor coincide con la búsqueda.'
