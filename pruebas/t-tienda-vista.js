@@ -23,6 +23,37 @@ prueba('se sirven la portada HTML y los fondos de las categorías',leer('tienda/
 prueba('el desplazamiento fijo de escritorio no empuja filtros sobre las fotos en móvil', /products-sidebar\s*\{ position:relative; top:auto/.test(css));
 // La propuesta debe seguir usando el mismo orden y el mismo stock al rotar o recargar.
 const propuesta=leer('tienda/vista.js');
+// El acceso directo acompaña a toda la compra. El número se resuelve igual que
+// en los otros enlaces del local y la consulta no depende del producto visible.
+const lateral = pagina.slice(pagina.indexOf('class="catalogo-lateral"'),pagina.indexOf('class="products-main"'));
+const enlace = lateral.match(/<a [^>]*data-negocio-href="waLink"[^>]*>/)?.[0];
+prueba('ayuda general separada de la grilla y del formulario original',
+  enlace && lateral.includes('Ocultar ayuda de compra') && pagina.includes('id="contactForm"'));
+const negocio = vm.runInNewContext(leer('config-negocio.js')+'\nNEGOCIO;', {document:{addEventListener(){}}});
+const link = {
+  getAttribute(k){return enlace.match(new RegExp(k+'="([^"]*)"'))?.[1]},
+  setAttribute(k,v){this[k]=v}
+};
+for (const telefono of ['5493510000001','5493510000002']) {
+  negocio.whatsapp = telefono;
+  negocio.hidratarDOM({querySelectorAll:s=>s==='[data-negocio-href]' ? [link] : []});
+  prueba('la consulta usa el teléfono configurado y solo un mensaje general',
+    decodeURIComponent(link.href)==='https://wa.me/'+telefono+'?text=¡Hola! Necesito ayuda con mi compra.');
+}
+let cerrarAyuda;
+const ayudaDemo={querySelector:()=>({addEventListener:(evento,fn)=>{if(evento==='click')cerrarAyuda=fn}})};
+vm.runInNewContext(propuesta.slice(propuesta.indexOf('const ayuda ='),propuesta.indexOf('Portadas.iniciar')),
+  {$:s=>s==='.ayuda-compra'?ayudaDemo:null});
+cerrarAyuda();
+prueba('se puede ocultar la ayuda sin salir de la tienda',ayudaDemo.hidden===true);
+const lugar=pagina.slice(pagina.indexOf('id="ubicacion"'),pagina.indexOf('class="cta-section"'));
+const pie=pagina.slice(pagina.indexOf('<footer'),pagina.indexOf('</footer>'));
+prueba('dirección, horario y teléfono siguen visibles junto al mapa y en el pie',
+  [lugar,pie].every(s=>s.includes('Manuel de Falla 6924') && s.includes('data-negocio="horario"') &&
+    s.includes('data-negocio="telefonoDisplay"') && s.includes('data-negocio-href="waLink"')));
+prueba('se conservan el texto editable, el carrito y el acceso a WhatsApp',
+  ['cta-title','cta-text','goToCartBtn','ctaCartCount','Hablar por WhatsApp'].every(id=>
+    pagina.slice(pagina.indexOf('class="cta-section"'),pagina.indexOf('<footer')).includes(id)));
 const opciones={options:[],add(op){this.options.push(op)}};
 const medio={matches:true,addEventListener(_,fn){this.rotar=fn}};
 vm.runInNewContext(propuesta.slice(propuesta.indexOf('for (const valor of'),propuesta.indexOf("$('.products-toolbar').append")),

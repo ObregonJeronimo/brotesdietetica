@@ -669,7 +669,9 @@ producción (de los "gramajes" viejos).
 
 - En `tienda/vista.css` la grilla muestra 2 productos hasta 768 px, 3 de 769 a 1649 px y 4 desde 1650 px.
   El botón marrón permite agregar y el verde oliva muestra las cantidades. Se mantienen las 12 tarjetas por página.
-  La etapa 1 deja pendientes el mapa, el pie y WhatsApp. Ver pruebas en `PENDIENTE.md` del 28/12.
+  La etapa 2 también quedó local el 28/12. El mapa y el pie mantienen los datos de contacto repetidos.
+  La ayuda de compra abre una consulta general al WhatsApp del panel y se puede ocultar hasta recargar.
+  Ver pruebas en `PENDIENTE.md` del 28/12.
 
 ## 6. Decisiones ya tomadas (no volver a discutirlas)
 

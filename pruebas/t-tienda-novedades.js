@@ -86,7 +86,8 @@ t('12 productos por página (3 o 2 por fila)', /^const PRODUCTS_PER_PAGE = 12;/m
 t('app.min.js está recompilado', min.includes('Promociones') && min.includes('Por ahora no hay novedades') && !min.includes('Ofertas'));
 
 console.log('\n-- la página --');
-t('las categorías van en la columna de la izquierda', /<div class="products-layout"><aside class="products-sidebar" aria-label="Categorías"><div class="category-filters" id="categoryFilters"><\/div><\/aside><div class="products-main"><div class="products-toolbar">/.test(html));
+t('la columna izquierda conserva las categorías y la ayuda antes del catálogo',
+  /<div class="products-layout"><div class="catalogo-lateral"><aside class="products-sidebar" aria-label="Categorías"><div class="category-filters" id="categoryFilters"><\/div><\/aside>\s*<div class="ayuda-compra">[\s\S]*?<\/div>\s*<\/div><div class="products-main"><div class="products-toolbar">/.test(html));
 t('  una sola lista de categorías', (html.match(/id="categoryFilters"/g) || []).length === 1);
 t('Opiniones ya no está (ni en el menú)', !/id="resenas"/.test(html) && !/>Opiniones</.test(html) && !/id="reviewsGrid"/.test(html));
 t('  y sin la lista, la tienda no lee las reseñas', /async function loadReviews\(\)\{\s*const grid=document\.getElementById\('reviewsGrid'\);if\(!grid\)return;/.test(app));

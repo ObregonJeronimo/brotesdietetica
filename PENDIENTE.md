@@ -109,6 +109,13 @@ Sistema **entregado y en uso diario**. Esta lista es por donde seguir.
 - **Un puerto por cliente en `dev-server.js`.** Brotes y YERCO usan los dos el 5173 por
   defecto: el 18/09 el banco terminó midiendo el panel equivocado sin avisar.
 
+### 28/12/2026 · Solo local · Etapa 2 de la tienda de Santi
+
+- Más ancho para Nosotros, ubicación, bloque de compra y pie. Mapa junto a los datos en escritorio y debajo en pantallas chicas. El pie usa 4, 2 o 1 columnas. Siguen los textos editables, el contador y los datos repetidos, a pedido de Thiago.
+- Acceso a WhatsApp debajo de las categorías en escritorio y arriba de la grilla en celular y tablet. Se puede cerrar hasta recargar. Mensaje general sin asociar producto. Se mantienen el formulario y el contacto separado de Deft.
+- Sandbox /sandbox/index con 29 categorías y configuración pública. Se corrigió una superposición con Agregar. Comprobados 20 anchos de 320 a 2560 px y horizontal a 844 × 390, sin desborde horizontal ni errores de consola. Frutos secos → Almendras, cierre por clic y teclado, menú, mapa, retorno al catálogo, apertura de carrito vacío, formulario y destinos de los cinco enlaces de WhatsApp del local. Sin enviar mensajes ni pedidos. Se conservan los textos y enlaces anteriores.
+- Sintaxis, npm run check y 5.437 pruebas de 113 suites sin fallas tras adaptar la prueba de la columna lateral. Sin cambios de minificados. Pestaña y emuladores cerrados, puertos libres. Pendiente de revisión de Thiago. Sin publicar ni modificar producción.
+
 ### 28/12/2026 · Solo local · Etapa 1 del catálogo de Santi
 
 - En tienda/vista.css, 2 columnas hasta 768 px, 3 hasta 1649 px y 4 desde 1650 px. Más espacio para fotos, menú, filtros, descripción y precios. Agregar marrón, cantidades verde oliva y agotados en beige. En anchos de hasta 1080 px el carrito conserva ícono y contador para que se lea el buscador.

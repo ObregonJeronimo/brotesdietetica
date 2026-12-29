@@ -27,6 +27,8 @@
   $('#chatFloatBtn').setAttribute('aria-label','Consultas por WhatsApp');
   $('#chatFloatBtn i').className = 'bi bi-chat-dots';
   $('#chatFloatBox .chat-float-header button').setAttribute('aria-label','Cerrar consultas');
+  const ayuda = $('.ayuda-compra');
+  ayuda?.querySelector('button').addEventListener('click', () => { ayuda.hidden = true; });
   Portadas.iniciar(portada);
   tienda.after($('#nosotros'));
   tienda.insertAdjacentHTML('beforebegin','<nav class="atajos ancho" aria-label="Explorar categorías"></nav>');
